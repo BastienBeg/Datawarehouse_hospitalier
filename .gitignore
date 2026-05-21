@@ -1,0 +1,8 @@
+BDD_BGES/
+.vscode/
+__pycache__/
+*.py[cod]
+spark-warehouse/
+*.identifier
+*.zip
+metastore_db/

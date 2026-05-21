@@ -1,0 +1,23 @@
+{
+    "build": {"dockerfile": "../Dockerfile"},
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-toolsai.jupyter"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/opt/conda/bin/python",
+                "python.analysis.extraPaths": [
+                    "/usr/local/spark/python/lib/pyspark.zip",
+                    "/usr/local/spark/python/lib/py4j-0.10.9.7-src.zip" 
+                ]
+            }
+        }
+    },
+    "remoteEnv": {
+        "PYSPARK_SUBMIT_ARGS": "--conf spark.sql.warehouse.dir=${containerWorkspaceFolder}/data/spark-warehouse pyspark-shell"
+    },
+    "remoteUser": "jovyan"
+}
