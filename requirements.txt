@@ -1,3 +1,1 @@
-geopy
 pyspark
-streamlit
