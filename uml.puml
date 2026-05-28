@@ -1,118 +1,131 @@
 @startuml
-class "ROOM"
-"ROOM" : ROOM_NUM
-"ROOM" : ROOM_NAME
-"ROOM" : FLOR_NUM
-"ROOM" : BULD_NAME
-"ROOM" : ROOM_TYP
-"ROOM" : ROOM_DAY_RATE
-"ROOM" : CRTN_DT
-"ROOM" : EXEC_ID
+class ROOM {
+""**PK ROOM_NUM      integer**""
+""   ROOM_NAME     varchar[20] not null""
+""   FLOR_NUM      byteint""
+""   BULD_NAME     varchar[20]""
+""   ROOM_TYP      varchar[10]""
+""   ROOM_DAY_RATE smallint    not null""
+""   CRTN_DT       date        not null""
+""//FK EXEC_ID       integer     not null//""
+}
 
-class "TREATMENT"
-"TREATMENT" : TRET_ID
-"TREATMENT" : MEDC_ID
-"TREATMENT" : MEDC_QTY
-"TREATMENT" : DOSG_DSC
-"TREATMENT" : CONS_ID
-"TREATMENT" : TRET_CRTN_DTTM
-"TREATMENT" : EXEC_ID
+class TREATMENT {
+""**PK TRET_ID        integer**""
+""//FK MEDC_ID        integer//""
+""   MEDC_QTY       smallint""
+""   DOSG_DSC       varchar[100] not null""
+""//FK CONS_ID        integer      not null//""
+""   TRET_CRTN_DTTM timestamp[0] not null""
+""//FK EXEC_ID        integer      not null//""
+}
 
-class "PARTY"
-"PARTY" : PART_ID
-"PARTY" : SRC_ID
-"PARTY" : SRC_TYP
+class PARTY {
+""**PK PART_ID integer**""
+""//FK SRC_ID  integer     not null//""
+""   SRC_TYP varchar[50] not null""
+}
 
-class "INDIVIDUAL"
-"INDIVIDUAL" : PART_ID 
-"INDIVIDUAL" : INDV_NAME
-"INDIVIDUAL" : INDV_FIRS_NAME
-"INDIVIDUAL" : INDV_STTS_CD
-"INDIVIDUAL" : CRTN_DTTM
-"INDIVIDUAL" : UPDT_DTTM
-"INDIVIDUAL" : EXEC_ID
-"INDIVIDUAL" : BIRT_DT
-"INDIVIDUAL" : BIRT_CITY
-"INDIVIDUAL" : BIRT_CNTR
-"INDIVIDUAL" : SOCL_NUM
-
-
-class "STAFF"
-"STAFF" : PART_ID 
-"STAFF" : WORK_STRT_DTTM
-"STAFF" : WORK_END_DTTM
-"STAFF" : WORK_END_RESN
-"STAFF" : EXEC_ID
-
-class "TELEPHONE"
-"TELEPHONE" : PART_ID 
-"TELEPHONE" : CNTR_IND
-"TELEPHONE" : TELP_NUM
-"TELEPHONE" : STRT_VALD_DTTM
-"TELEPHONE" : END_VALD_DTTM
-"TELEPHONE" : EXEC_ID
-
-class "ADDRESS"
-"ADDRESS" : PART_ID 
-"ADDRESS" : STRT_NUM
-"ADDRESS" : STRT_DSC
-"ADDRESS" : COMP_STRT
-"ADDRESS" : POST_CD
-"ADDRESS" : CITY_NAME
-"ADDRESS" : CNTR_NAME
-"ADDRESS" : STRT_VALD_DTTM
-"ADDRESS" : END_VALD_DTTM
-"ADDRESS" : EXEC_ID
-
-class "CONSULTATION"
-"CONSULTATION" : CONS_ID
-"CONSULTATION" : STFF_ID
-"CONSULTATION" : PATN_ID
-"CONSULTATION" : CONS_STRT_DTTM
-"CONSULTATION" : CONS_END_DTTM
-"CONSULTATION" : PATN_WEGH
-"CONSULTATION" : PATN_TEMP
-"CONSULTATION" : TEMP_UNIT
-"CONSULTATION" : BLD_PRSS
-"CONSULTATION" : PATH_DSC
-"CONSULTATION" : DIBT_IND
-"CONSULTATION" : TRET_ID
-"CONSULTATION" : HOSP_IND
-"CONSULTATION" : EXEC_ID
-
-class "HOSPITALIZATION"
-"HOSPITALIZATION" : HOSP_ID
-"HOSPITALIZATION" : CONS_ID
-"HOSPITALIZATION" : ROOM_NUM
-"HOSPITALIZATION" : HOSP_STRT_DTTM
-"HOSPITALIZATION" : HOSP_END_DTTM
-"HOSPITALIZATION" : HOSP_FINL_RATE
-"HOSPITALIZATION" : STFF_ID
-"HOSPITALIZATION" : EXEC_ID
+class INDIVIDUAL {
+""**PK PART_ID        integer**""
+""   INDV_NAME      varchar[100] not null""
+""   INDV_FIRS_NAME varchar[100] not null""
+""   INDV_STTS_CD   varchar[10]  not null""
+""   CRTN_DTTM      timestamp[0] not null""
+""   UPDT_DTTM      timestamp[0] not null""
+""   BIRT_DT        date""
+""   BIRT_CITY      varchar[100]""
+""   BIRT_CNTR      varchar[100]""
+""   SOCL_NUM       varchar[15]""
+""//FK EXEC_ID        integer      not null//""
+}
 
 
-class "MEDICINE"
-"MEDICINE" : MEDC_ID
-"MEDICINE" : MEDC_CD
-"MEDICINE" : MEDC_NAME
-"MEDICINE" : MEDC_COND
-"MEDICINE" : MEDC_CATG
-"MEDICINE" : MANF_BRND
-"MEDICINE" : EXEC_ID
+class STAFF {
+""**PK PART_ID        integer**""
+""   WORK_STRT_DTTM timestamp[0] not null""
+""   WORK_END_DTTM  timestamp[0]""
+""   WORK_END_RESN  varchar[100]""
+""//FK EXEC_ID        integer      not null//""
+}
 
-class "SUIVI TRAITEMENT"
-"SUIVI TRAITEMENT" : RUN_ID
-"SUIVI TRAITEMENT" : EXEC_ID
-"SUIVI TRAITEMENT" : SCRPT_NAME
-"SUIVI TRAITEMENT" : EXEC_STRT_DTTM
-"SUIVI TRAITEMENT" : EXEC_END_DTTM
-"SUIVI TRAITEMENT" : EXEC_STTS_CD
+class TELEPHONE {
+""**PK PART_ID        integer**"" 
+""   CNTR_IND       varchar[5]""
+""   TELP_NUM       varchar[20]  not null""
+""   STRT_VALD_DTTM timestamp[0] not null unique""
+""   END_VALD_DTTM  timestamp[0] not null""
+""//FK EXEC_ID        integer      not null//""
+}
 
-class "SUIVI RUN"
-"SUIVI RUN" : RUN_ID
-"SUIVI RUN" : RUN_STRT_DTTM
-"SUIVI RUN" : RUN_END_DTTM
-"SUIVI RUN" : RUN_STTS_CD
+class ADDRESS {
+""**PK PART_ID        integer**""
+""   STRT_NUM       varchar[10]  not null""
+""   STRT_DSC       varchar[250] not null""
+""   COMP_STRT      varchar[250]""
+""   POST_CD        varchar[10]  not null""
+""   CITY_NAME      varchar[100]""
+""   CNTR_NAME      varchar[100]""
+""   STRT_VALD_DTTM timestamp[0] not null""
+""   END_VALD_DTTM  timestamp[0] not null""
+""//FK EXEC_ID        integer      not null//""
+}
+
+class CONSULTATION {
+""**PK CONS_ID        integer**""
+""//FK STFF_ID        integer      not null//""
+""//FK PATN_ID        integer      not null//""
+""   CONS_STRT_DTTM timestamp[0] not null""
+""   CONS_END_DTTM  timestamp[0] not null""
+""   PATN_WEGH      integer      not null""
+""   PATN_TEMP      integer""
+""   TEMP_UNIT      varchar[15]""
+""   BLD_PRSS       integer""
+""   PATH_DSC       varchar[250]""
+""   DIBT_IND       byteint""
+""//FK TRET_ID        integer//""
+""   HOSP_IND       byteint""
+""//FK EXEC_ID        integer      not null//""
+}
+
+class HOSPITALIZATION {
+""**PK HOSP_ID        integer**""
+""//FK CONS_ID        integer      not null//""
+""//FK ROOM_NUM       integer     not null//""
+""   HOSP_STRT_DTTM timestamp[0] not null""
+""   HOSP_END_DTTM  timestamp[0] not null""
+""   HOSP_FINL_RATE timestamp[0] not null""
+""//FK STFF_ID        integer      not null//""
+""//FK EXEC_ID        integer      not null//""
+}
+
+class MEDICINE {
+""**PK MEDC_ID   integer**""
+""   MEDC_CD   varchar[10]  not null""
+""   MEDC_NAME varchar[250]""
+""   MEDC_COND varchar[100]""
+""   MEDC_CATG varchar[100] not null""
+""   MANF_BRND varchar[100] not null""
+""//FK EXEC_ID   integer      not null//""
+}
+
+class "SUIVI TRAITEMENT" {
+""//FK RUN_ID         integer      not null//""
+""**PK EXEC_ID        integer**""
+""   SCRPT_NAME     varchar[250] not null""
+""   EXEC_STRT_DTTM timestamp[0] not null""
+""   EXEC_END_DTTM  timestamp[0]""
+""   EXEC_STTS_CD   varchar[10]  not null""
+}
+
+class "SUIVI RUN" {
+""**PK RUN_ID        integer**""
+""   RUN_STRT_DTTM timestamp[0] not null""
+""   RUN_END_DTTM  timestamp[0]""
+""   RUN_STTS_CD   varchar[10]  not null""
+}
+
+
 
 "TREATMENT" -- MEDICINE
 "TREATMENT" -- CONSULTATION
@@ -135,9 +148,6 @@ class "SUIVI RUN"
 
 "SUIVI RUN" -- "SUIVI TRAITEMENT"
 
-"TELEPHONE" -- INDIVIDUAL
-
-"ADDRESS" -- INDIVIDUAL
 
 "STAFF" -- PARTY
 
