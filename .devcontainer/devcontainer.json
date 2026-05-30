@@ -1,23 +1,31 @@
 {
-    "build": {"dockerfile": "../Dockerfile"},
-    "customizations": {
-        "vscode": {
-            "extensions": [
-                "ms-python.python",
-                "ms-python.vscode-pylance",
-                "ms-toolsai.jupyter"
-            ],
-            "settings": {
-                "python.defaultInterpreterPath": "/opt/conda/bin/python",
-                "python.analysis.extraPaths": [
-                    "/usr/local/spark/python/lib/pyspark.zip",
-                    "/usr/local/spark/python/lib/py4j-0.10.9.7-src.zip" 
-                ]
-            }
+  "name": "Environnement NF26",
+  "build": {
+    "dockerfile": "../Dockerfile"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "files.associations": {
+          "*.sql": "jinja-sql"
         }
-    },
-    "remoteEnv": {
-        "PYSPARK_SUBMIT_ARGS": "--conf spark.sql.warehouse.dir=${containerWorkspaceFolder}/data/spark-warehouse pyspark-shell"
-    },
-    "remoteUser": "jovyan"
+      },
+      "extensions": [
+        "ms-python.python",
+        "innoverio.vscode-dbt-power-user",
+        "bastienboutonnet.vscode-dbt-formatting",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Interface Apache Airflow",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "airflow db migrate && airflow users create --username admin --firstname Data --lastname Engineer --role Admin --email admin@example.com --password admin",
+  "remoteUser": "vscode"
 }
