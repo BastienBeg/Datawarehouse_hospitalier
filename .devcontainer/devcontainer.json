@@ -13,9 +13,9 @@
       },
       "extensions": [
         "ms-python.python",
-        "innoverio.vscode-dbt-power-user",
         "bastienboutonnet.vscode-dbt-formatting",
-        "ms-azuretools.vscode-docker"
+        "ms-azuretools.vscode-docker",
+        "dbtLabsInc.dbt"
       ]
     }
   },
