@@ -1,0 +1,14 @@
+nf26_smart_teem_dbt:
+    outputs:
+        dev:
+            account: "{{ env_var('DBT_ACCOUNT') }}"
+            database: DEFAULT_DB
+            password: ychabanc
+            role: PUBLIC
+            schema: DEFAULT_SCHEMA
+            threads: 1
+            type: snowflake
+            user: ychabanc
+            warehouse: nf26_smart_teem_datawarehouse
+
+    target: dev
