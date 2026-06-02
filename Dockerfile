@@ -23,4 +23,10 @@ ARG PYTHON_VERSION=3.13
 ARG CONSTRAINT_URL="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
 
 RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
-RUN curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
+
+# Pour qu'il l'installe dans l'environnement de développement de l'utilisateur vscode, sinon serait dans "root" et l'extension ne le trouverait pas par défaut
+USER vscode
+
+# Installation de dbt
+# Pas obligatoire car on peut le faire depuis l'extension, mais pour qu'il soit installé par défaut dans l'environnement de développement
+RUN curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | /bin/bash -s -- --update
