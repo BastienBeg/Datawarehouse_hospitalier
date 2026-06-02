@@ -2,6 +2,7 @@
 
 ## Structure du projet
 
+```
 nf26_smartteem
 ├── .devcontainer/
     ├── devcontainer.json
@@ -12,6 +13,7 @@ nf26_smartteem
 ├── ...
 ├── Dockerfile
 └── README.md
+```
 
 ## Conteneur de développement
 
