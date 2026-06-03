@@ -7,3 +7,5 @@ Inputs_Projets_NF26_AI07
 __MACOSX
 .env
 .gitconfig
+/logs/*
+!/logs/.gitkeep
