@@ -13,7 +13,7 @@ CREATE TABLE STG.PUBLIC.CHAMBRE (
     NOM_BATIMENT    VARCHAR, 
     TYPE_CHAMBRE    VARCHAR, 
     PRIX_JOUR       VARCHAR, 
-    DT_CREATION     VARCHAR, 
+    DT_CREATION     VARCHAR
 );
 
 -- Creation de la table staging pour le fichier TRAITEMENT

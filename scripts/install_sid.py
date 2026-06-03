@@ -7,7 +7,7 @@ Le script :
   4. Log toutes les actions dans logs/install_YYYYMMDD.log
 """
 
-# Import des packages
+# Import des packages et config des variables globales
 
 import os
 import sys
@@ -16,6 +16,12 @@ from datetime import datetime
 from pathlib import Path
 
 import snowflake.connector
+
+SQL_DIR = Path(__file__).resolve().parent.parent / "sql_sources"
+SQL_CREATE_DATABASES = SQL_DIR / "create_schema.sql"
+SQL_CREATE_TABLES_STG = SQL_DIR / "create_stg.sql"
+SQL_CREATE_TABLES_SOC = SQL_DIR / "create_soc.sql"
+SQL_CREATE_TABLES_TCH = SQL_DIR / "create_tch.sql"
 
 # Configuration du logging
 LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
@@ -77,30 +83,28 @@ def main():
     log.info("DÉMARRAGE install_sid.py")
     log.info("-" * 30)
 
-    sql_dir = Path(__file__).resolve().parent.parent / "sql"
-
     try:
         conn = get_snowflake_conn()
         cur = conn.cursor()
         # Création des bases de données et scémas if not exists
 
         log.info("--- Étape 1 : Création des bases de données ---")
-        stmts = read_sql(sql_dir / "create_databases.sql")
+        stmts = read_sql(SQL_CREATE_DATABASES)
         exec_statements(cur, stmts, "databases")
 
         # Drop + Create des tables STG (recréées à chaque run)
         log.info("--- Étape 2 : Tables STG (DROP + CREATE) ---")
-        stmts = read_sql(sql_dir / "create_tables_stg.sql")
+        stmts = read_sql(SQL_CREATE_TABLES_STG)
         exec_statements(cur, stmts, "STG")
 
         # Création des tables soc si elles n'existent pas (jamais écrasées)
         log.info("--- Étape 3 : Tables SOC (CREATE IF NOT EXISTS) ---")
-        stmts = read_sql(sql_dir / "create_tables_soc.sql")
+        stmts = read_sql(SQL_CREATE_TABLES_SOC)
         exec_statements(cur, stmts, "SOC")
 
         # Création des tables tch si elles n'existent pas (jamais écrasées)
         log.info("--- Étape 4 : Tables TCH (CREATE IF NOT EXISTS) ---")
-        stmts = read_sql(sql_dir / "create_tables_tch.sql")
+        stmts = read_sql(SQL_CREATE_TABLES_TCH)
         exec_statements(cur, stmts, "TCH")
 
         cur.close()
