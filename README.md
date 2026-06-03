@@ -37,6 +37,10 @@ Une image permet de créer un ou plusieurs conteneurs. Un exemple d'image pourra
 
 Si nous reprenons l'exemple de l'image Python, on pourrait commencer par installer une distribution Debian, la mettre à jour, installer des outils ou un autre terminal, installer Python, installer certains packages avec pip etc. jusqu'à obtenir notre image Python personnalisée. On pourrait aussi créer d'aitres images basées sur d'autres distributions comme Ubuntu, ou basée sur une autre version de Python etc. Pour différencier les images, on utilise des **tags**. Par exemple, l'image `python:3.13` (== `python:3.13-trixie`) est une image Debian 13 (trixie) avec Python 3.13 tandis que l'image `python:3.14-alpine3.22` installe une image Alpine 3.22 avec Python 3.14.
 
+Un avantage non négligeable de ce système est qu'il est possible de **cacher** les couches. Ce caching permet deux choses : 
+- Pas besoin de relancer la construction des couches qui n'ont pas changé lorsque l'on reconstruit l'image. Cela accélère donc la construction de l'image.
+- Les couches construites peuvent être utilisées par d'autres images ce qui réduit l'espace pris par les images.
+
 ### Dockerfile
 
 Le `Dockerfile` est la recette qui permet de créer l'image. Il comporte une suite d'étapes qui seront lancées les unes à la suite des autres. Le Dockerfile commence typiquement par l'instruction `FROM` qui spécifie l'image sur laquelle on va se baser pour créer notre conteneur.
