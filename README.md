@@ -1,93 +1,78 @@
-# NF26_SmartTeam
+# NF26_SmartTeem
 
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Structure du projet
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.utc.fr/beghinba/nf26_smartteam.git
-git branch -M main
-git push -uf origin main
+nf26_smartteem
+├── .devcontainer/
+    ├── devcontainer.json
+├── dbt/
+    ├── ... 
+├── sql_sources/
+    ├── ...
+├── ...
+├── Dockerfile
+└── README.md
 ```
 
-## Integrate with your tools
+## Conteneur de développement
 
-* [Set up project integrations](https://gitlab.utc.fr/beghinba/nf26_smartteam/-/settings/integrations)
+### Concept du conteneur
 
-## Collaborate with your team
+Un conteneur s'apparente à une machine virtuelle. Cependant, contrairement à une machine virtuelle qui a besoin d'un système d'exploitation entier, un conteneur n'a besoin que de ce qui est **strictement** nécessaire pour faire tourner une application. En effet, le conteneur utilise le système d'exploitation de la machine hôte. 
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Autrement dit, il serait tout à fait possible d'avoir une application qui tourne sur le noyau brut de linux (sans distribution, pas d'Ubuntu, Debian ou autre) du moment qu'elle dispose de tout ce dont elle a besoin pour tourner.
 
-## Test and Deploy
+Cela veut aussi dire qu'il faut nécessairement un système d'exploitation Linux ou MacOS pour pouvoir faire tourner des conteneurs Linux et qu'il n'est pas possible de faire tourner des conteneurs Linux sur Windows. Or, Linux étant beaucoup plus léger et configurable que Windows, il est beaucoup plus performant pour le développement et le déploiement d'applications que Windows. La question est donc la suivante : comment peut-on profiter de la versatilité de Linux depuis une machine Windows ?
 
-Use the built-in continuous integration in GitLab.
+Pour répondre à ce besoin, **Microsoft** a développé **WSL** (Windows Subsystem For Linux). Comme son nom l'indique, c'est un sous-système Linux tournant en parallèle au système Windows. De plus, il est possible d'intéragir avec les fichiers Windows depuis WSL et vice-versa.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Pour lancer des conteneurs, il faut disposer d'une interface permettant aux conteneurs d'intéragir avec le système d'exploitation, l'une des plus connues est **Docker Engine**. Grâce à WSL, il est possible pour Docker de lancer des conteneurs au travers de WSL, ce qui permet donc de lancer des conteneurs sur une machine Windows.
 
-***
+Il est important de noter que chaque conteneur n'a pas conscience des autres conteneurs qui peuvent tourner en parallèle. Pour un conteneur, il est le seul processus qui tourne sur la machine. Cette isolation est assurée par le moteur de conteneurisation : l'isolation n'est pas faite physiquement comme une machine virtuelle, mais est faite depuis le noyau Linux (Kernel).
 
-# Editing this README
+### Image
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Une image permet de créer un ou plusieurs conteneurs. Un exemple d'image pourrait être une image Python. Une image est constituée de couches, chaque couche définissant de nouveaux fichiers à ajouter, à modifier, à exécuter, etc. On peut comparer ce système de couches à un projet Git, chaque commit (couche) modifie au fur et à mesure la composition du projet (image).
 
-## Suggestions for a good README
+Si nous reprenons l'exemple de l'image Python, on pourrait commencer par installer une distribution Debian, la mettre à jour, installer des outils ou un autre terminal, installer Python, installer certains packages avec pip etc. jusqu'à obtenir notre image Python personnalisée. On pourrait aussi créer d'aitres images basées sur d'autres distributions comme Ubuntu, ou basée sur une autre version de Python etc. Pour différencier les images, on utilise des **tags**. Par exemple, l'image `python:3.13` (== `python:3.13-trixie`) est une image Debian 13 (trixie) avec Python 3.13 tandis que l'image `python:3.14-alpine3.22` installe une image Alpine 3.22 avec Python 3.14.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Dockerfile
 
-## Name
-Choose a self-explaining name for your project.
+Le `Dockerfile` est la recette qui permet de créer l'image. Il comporte une suite d'étapes qui seront lancées les unes à la suite des autres. Le Dockerfile commence typiquement par l'instruction `FROM` qui spécifie l'image sur laquelle on va se baser pour créer notre conteneur.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Si nous reprenons l'exemple de l'image Python, nous pourrions faire `FROM debian:trixie` pour partir sur une distribution Debian et faire `RUN apt-get update && apt-get install -y python3` qui va installer Python.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Dev Container
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Un conteneur est utile pour le déploiement d'applications, mais aussi pour leur développement. En effet, comme un conteneur est entièrement personnalisable et contient uniquement les outils nécessaires, il devient facile de créer des environnement de développement virtuels contenant les outils de développement (comme Python, Node, etc.) qui seront en plus facilement réplicable sur d'autres machines.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+**Dev Containers** est une extension pour VS Code qui permet de faciliter la création de conteneurs de développement. Un **dev container** va automatiquement monter le dossier du projet dans le conteneur, ce qui permet de modifier le projet depuis le conteneur et d'utiliser les outils de développement du conteneur. Ainsi, il devient facile de développer sans avoir à se préoccuper de l'installation des dépendances etc.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Un dev container est défini avec un fichier `.devcontainer.json`. Ce fichier définit la configuration du conteneur. Dedans, on peut y définir l'image ou le Dockerfile à utiliser pour construire l'image, l'utilisateur qui sera utilisé dans le conteneur, les extensions qui seront installées dans VS Code (VS Code se connecte au conteneur en installant un serveur VS Code, il faut donc installer les extensions dans ce serveur), des commandes à exécuter après la création du conteneur ou au démarrage, etc.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Dépendances dans le conteneur
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+L'image est une image Debian avec Python 3.13 de Microsoft (optimisée pour les dev containers), on y installe Apache Airflows et DBT Fusion Engine.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Dans `devcontainer.json`, on installe l'extension DBT et l'extension Python.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## DBT 
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Concept
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+**DBT** (Data Build Tool) est un outil qui permet de s'occuper de la partie "**Transformation**" des pipelines de données. DBT **ne manipule pas directement la donnée**, il se contente de créer toutes les requêtes SQL qu'il enverra au serveur de base de données (Snowflake, Databricks, PostgreSQL, etc.). La donnée brute est donc déjà sauvegardée dans le serveur de base de données et les transformations à effectuer se font directement sur le serveur.
 
-## License
-For open source projects, say how it is licensed.
+DBT est optimisé pour des base de données comme Snowflake ou Databricks. Dans ces bases de données orientées Cloud, la puissance de calcul et le stockage sont **indépendants**. Il est donc possible d'allouer de la puissance de calcul à volonté sur une période plus ou moins longue selon les besoins, ce qui est particulièrement adapté pour DBT qui délègue le calcul à ces systèmes. Il marche aussi pour des bases de données comme PostgreSQL mais est moins pertinent dans des architectures dont la puissance de calcul n'est pas découplée du stockage.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+DBT est donc fondamentalement orienté **ELT** plutôt que **ETL** (voir https://www.getdbt.com/blog/extract-load-transform) parce qu'on effectue les transformations au même endroit que les données brutes : la donnée ne transite pas.
+
+### Fonctionnalités
+
+Premièrement, DBT permet de **découpler** les transformations. En plus d'éviter d'avoir d'énormes requêtes SQL, on peut récupérer les données de différentes étapes de transformation (par exemple l'étape de **staging**) sans avoir à tout calculer. DBT réalise un DAG (Directed Acyclic Graph) pour déterminer ce qui doit être calculé pour passer à l'étape suivante et dans quel ordre.
+
+Ce découplage est particulièrement pertinent pour la collaboration dans **Git** car il est facile de tracker l'évolution des modèles. En plus de cela, DBT inclut la possibilité de faire des **tests** sur les données issues d'une requête pour facilement déterminer si le résultat correspond bien à ce que l'on souhaite avant de passer à l'étape suivante.
+
+DBT permet aussi de facilement définir comment **matérialiser** la donnée. Après une transformation, on dispose de plusieurs choix. On peut sauvegarder la donnée dans une table (qui sera supprimée et recrée à chaque fois qu'on lance), créer une vue (`View`) qui sera recalculée à chaque fois, la conserver en mémoire pour une autre étape ou incrémenter une table déjà existante (pour les grosse bases de données).
+
+Finalement, il permet de facilement faire de l'historisation au travers des **Snapshots**. Les Snapshots sont une copie de la table brute mais incluent en plus des attributs qui retracent les modifications apportées à des lignes (voir https://docs.getdbt.com/docs/build/snapshots?version=2.0&name=Fusion). Ainsi, il est possible de savoir précisemment quels attributs ont été modifiés (un numéro de téléphone ou une adresse par exemple), quand et quelle était leur ancienne valeur.
