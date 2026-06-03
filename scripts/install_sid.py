@@ -11,9 +11,13 @@ Le script :
 
 import os
 import sys
-import logging
+import dotenv
+from loguru import logger
 from datetime import datetime
 from pathlib import Path
+
+# Charge les variables environnement automatiquement
+dotenv.load_dotenv()
 
 import snowflake.connector
 
@@ -28,16 +32,8 @@ LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
 LOG_DIR.mkdir(exist_ok=True)
 LOG_FILE = LOG_DIR / f"install_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    handlers=[
-        logging.FileHandler(LOG_FILE, encoding="utf-8"),
-        logging.StreamHandler(sys.stdout),
-    ],
-)
-log = logging.getLogger("install_sid")
-
+# On sauvegarde le fichier de log
+logger.add(LOG_FILE)
 
 def get_snowflake_conn():
     """
@@ -51,10 +47,10 @@ def get_snowflake_conn():
             warehouse=os.getenv("DBT_SNOWFLAKE_WAREHOUSE"),
             role=os.getenv("DBT_SNOWFLAKE_ROLE"),
         )
-        log.info("Connexion à Snowflake réussie")
+        logger.info("Connexion à Snowflake réussie")
         return conn
     except Exception as e:
-        log.error(f"Erreur de connexion à Snowflake: {e}")
+        logger.error(f"Erreur de connexion à Snowflake: {e}")
         sys.exit(1)
 
 def read_sql(path: Path) -> list[str]:
@@ -74,51 +70,51 @@ def exec_statements(cursor, statements: list[str], label: str):
         preview = stmt[:80].replace("\n", " ")
         try:
             cursor.execute(stmt)
-            log.info(f"  [{label}] stmt {i}/{len(statements)} OK → {preview}...")
+            logger.info(f"  [{label}] stmt {i}/{len(statements)} OK → {preview}...")
         except Exception as e:
-            log.warning(f"  [{label}] stmt {i}/{len(statements)} WARN → {preview}... | {e}")
+            logger.warning(f"  [{label}] stmt {i}/{len(statements)} WARN → {preview}... | {e}")
 
 def main():
-    log.info("-" * 30)
-    log.info("DÉMARRAGE install_sid.py")
-    log.info("-" * 30)
+    logger.info("-" * 30)
+    logger.info("DÉMARRAGE install_sid.py")
+    logger.info("-" * 30)
 
     try:
         conn = get_snowflake_conn()
         cur = conn.cursor()
         # Création des bases de données et scémas if not exists
 
-        log.info("--- Étape 1 : Création des bases de données ---")
+        logger.info("--- Étape 1 : Création des bases de données ---")
         stmts = read_sql(SQL_CREATE_DATABASES)
         exec_statements(cur, stmts, "databases")
 
         # Drop + Create des tables STG (recréées à chaque run)
-        log.info("--- Étape 2 : Tables STG (DROP + CREATE) ---")
+        logger.info("--- Étape 2 : Tables STG (DROP + CREATE) ---")
         stmts = read_sql(SQL_CREATE_TABLES_STG)
         exec_statements(cur, stmts, "STG")
 
         # Création des tables soc si elles n'existent pas (jamais écrasées)
-        log.info("--- Étape 3 : Tables SOC (CREATE IF NOT EXISTS) ---")
+        logger.info("--- Étape 3 : Tables SOC (CREATE IF NOT EXISTS) ---")
         stmts = read_sql(SQL_CREATE_TABLES_SOC)
         exec_statements(cur, stmts, "SOC")
 
         # Création des tables tch si elles n'existent pas (jamais écrasées)
-        log.info("--- Étape 4 : Tables TCH (CREATE IF NOT EXISTS) ---")
+        logger.info("--- Étape 4 : Tables TCH (CREATE IF NOT EXISTS) ---")
         stmts = read_sql(SQL_CREATE_TABLES_TCH)
         exec_statements(cur, stmts, "TCH")
 
         cur.close()
         conn.close()
-        log.info("-" * 30)
-        log.info("install_sid.py TERMINÉ AVEC SUCCÈS")
-        log.info(f"Log écrit dans : {LOG_FILE}")
-        log.info("-" * 30)
+        logger.info("-" * 30)
+        logger.info("install_sid.py TERMINÉ AVEC SUCCÈS")
+        logger.info(f"Log écrit dans : {LOG_FILE}")
+        logger.info("-" * 30)
 
     except Exception as e:
-        log.error(f"ERREUR CRITIQUE : {e}", exc_info=True)
-        log.info("-" * 30)
-        log.info("install_sid.py TERMINÉ AVEC ERREUR (voir log)")
-        log.info("-" * 30)
+        logger.error(f"ERREUR CRITIQUE : {e}", exc_info=True)
+        logger.info("-" * 30)
+        logger.info("install_sid.py TERMINÉ AVEC ERREUR (voir log)")
+        logger.info("-" * 30)
         sys.exit(1)
 
 if __name__ == "__main__":
