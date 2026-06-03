@@ -8,7 +8,7 @@ Le script :
 """
 
 # Import des packages et config des variables globales
-
+import snowflake.connector
 import os
 import sys
 import dotenv
@@ -18,8 +18,6 @@ from pathlib import Path
 
 # Charge les variables environnement automatiquement
 dotenv.load_dotenv()
-
-import snowflake.connector
 
 SQL_DIR = Path(__file__).resolve().parent.parent / "sql_sources"
 SQL_CREATE_DATABASES = SQL_DIR / "create_schema.sql"
