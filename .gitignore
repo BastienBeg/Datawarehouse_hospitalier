@@ -9,3 +9,4 @@ __MACOSX
 .gitconfig
 /logs/*
 !/logs/.gitkeep
+data/
