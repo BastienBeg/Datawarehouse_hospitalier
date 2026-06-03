@@ -53,7 +53,7 @@ class O_TELP {
 ""**PK PART_ID        integer**"" 
 ""   CNTR_IND       varchar[5]""
 ""   TELP_NUM       varchar[20]  not null""
-""   STRT_VALD_DTTM timestamp[0] not null unique""
+""**PK STRT_VALD_DTTM timestamp[0] not null**""
 ""   END_VALD_DTTM  timestamp[0] not null""
 ""//FK EXEC_ID        char[36]     not null//""
 }
@@ -66,7 +66,7 @@ class O_ADDR {
 ""   POST_CD        varchar[10]  not null""
 ""   CITY_NAME      varchar[100]""
 ""   CNTR_NAME      varchar[100]""
-""   STRT_VALD_DTTM timestamp[0] not null""
+""**PK STRT_VALD_DTTM timestamp[0] not null**""
 ""   END_VALD_DTTM  timestamp[0] not null""
 ""//FK EXEC_ID        char[36]     not null//""
 }
