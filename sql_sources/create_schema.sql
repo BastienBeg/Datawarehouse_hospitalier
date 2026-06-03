@@ -1,4 +1,4 @@
--- On crée les bases pour chque enviroonement avec le "IF NOT EXISTS" pour l'Idempotence
+-- On crée les bases pour chaque environnement avec le "IF NOT EXISTS" pour l'idempotence
 
 -- Base de staging (copie brute des fichiers sources)
 CREATE DATABASE IF NOT EXISTS STG
