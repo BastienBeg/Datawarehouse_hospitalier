@@ -24,6 +24,10 @@ ARG CONSTRAINT_URL="https://raw.githubusercontent.com/apache/airflow/constraints
 
 RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
 
+# Installation des dépendances Python du projet
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install -r /tmp/requirements.txt
+
 # Pour qu'il l'installe dans l'environnement de développement de l'utilisateur vscode, sinon serait dans "root" et l'extension ne le trouverait pas par défaut
 USER vscode
 
