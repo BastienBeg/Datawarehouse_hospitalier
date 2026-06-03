@@ -1,32 +1,32 @@
 @startuml
-class ROOM {
+class R_ROOM {
 ""**PK ROOM_NUM      integer**""
 ""   ROOM_NAME     varchar[20] not null""
-""   FLOR_NUM      byteint""
-""   BULD_NAME     varchar[20]""
+""   FLOR_NUM      byteint     not null""
+""   BULD_NAME     varchar[20] not null""
 ""   ROOM_TYP      varchar[10]""
 ""   ROOM_DAY_RATE smallint    not null""
 ""   CRTN_DT       date        not null""
-""//FK EXEC_ID       integer     not null//""
+""//FK EXEC_ID       char[36]    not null//""
 }
 
-class TREATMENT {
+class O_TRET {
 ""**PK TRET_ID        integer**""
 ""//FK MEDC_ID        integer//""
 ""   MEDC_QTY       smallint""
 ""   DOSG_DSC       varchar[100] not null""
 ""//FK CONS_ID        integer      not null//""
 ""   TRET_CRTN_DTTM timestamp[0] not null""
-""//FK EXEC_ID        integer      not null//""
+""//FK EXEC_ID        char[36]     not null//""
 }
 
-class PARTY {
+class R_PART {
 ""**PK PART_ID integer**""
 ""//FK SRC_ID  integer     not null//""
 ""   SRC_TYP varchar[50] not null""
 }
 
-class INDIVIDUAL {
+class O_INDV {
 ""**PK PART_ID        integer**""
 ""   INDV_NAME      varchar[100] not null""
 ""   INDV_FIRS_NAME varchar[100] not null""
@@ -37,28 +37,28 @@ class INDIVIDUAL {
 ""   BIRT_CITY      varchar[100]""
 ""   BIRT_CNTR      varchar[100]""
 ""   SOCL_NUM       varchar[15]""
-""//FK EXEC_ID        integer      not null//""
+""//FK EXEC_ID        char[36]     not null//""
 }
 
 
-class STAFF {
+class O_STFF {
 ""**PK PART_ID        integer**""
 ""   WORK_STRT_DTTM timestamp[0] not null""
 ""   WORK_END_DTTM  timestamp[0]""
 ""   WORK_END_RESN  varchar[100]""
-""//FK EXEC_ID        integer      not null//""
+""//FK EXEC_ID        char[36]     not null//""
 }
 
-class TELEPHONE {
+class O_TELP {
 ""**PK PART_ID        integer**"" 
 ""   CNTR_IND       varchar[5]""
 ""   TELP_NUM       varchar[20]  not null""
 ""   STRT_VALD_DTTM timestamp[0] not null unique""
 ""   END_VALD_DTTM  timestamp[0] not null""
-""//FK EXEC_ID        integer      not null//""
+""//FK EXEC_ID        char[36]     not null//""
 }
 
-class ADDRESS {
+class O_ADDR {
 ""**PK PART_ID        integer**""
 ""   STRT_NUM       varchar[10]  not null""
 ""   STRT_DSC       varchar[250] not null""
@@ -68,10 +68,10 @@ class ADDRESS {
 ""   CNTR_NAME      varchar[100]""
 ""   STRT_VALD_DTTM timestamp[0] not null""
 ""   END_VALD_DTTM  timestamp[0] not null""
-""//FK EXEC_ID        integer      not null//""
+""//FK EXEC_ID        char[36]     not null//""
 }
 
-class CONSULTATION {
+class O_CONS {
 ""**PK CONS_ID        integer**""
 ""//FK STFF_ID        integer      not null//""
 ""//FK PATN_ID        integer      not null//""
@@ -85,41 +85,40 @@ class CONSULTATION {
 ""   DIBT_IND       byteint""
 ""//FK TRET_ID        integer//""
 ""   HOSP_IND       byteint""
-""//FK EXEC_ID        integer      not null//""
+""//FK EXEC_ID        char[36]     not null//""
 }
 
-class HOSPITALIZATION {
+class O_HOSP {
 ""**PK HOSP_ID        integer**""
 ""//FK CONS_ID        integer      not null//""
-""//FK ROOM_NUM       integer     not null//""
+""//FK ROOM_NUM       smallint     not null//""
 ""   HOSP_STRT_DTTM timestamp[0] not null""
 ""   HOSP_END_DTTM  timestamp[0] not null""
-""   HOSP_FINL_RATE timestamp[0] not null""
+""   HOSP_FINL_RATE integer      not null""
 ""//FK STFF_ID        integer      not null//""
-""//FK EXEC_ID        integer      not null//""
+""//FK EXEC_ID        char[36]     not null//""
 }
 
-class MEDICINE {
+class R_MEDC {
 ""**PK MEDC_ID   integer**""
 ""   MEDC_CD   varchar[10]  not null""
-""   MEDC_NAME varchar[250]""
-""   MEDC_COND varchar[100]""
+""   MEDC_NAME varchar[250] not null""
+""   MEDC_COND varchar[100] not null""
 ""   MEDC_CATG varchar[100] not null""
 ""   MANF_BRND varchar[100] not null""
-""//FK EXEC_ID   integer      not null//""
+""//FK EXEC_ID   char[36]     not null//""
 }
 
-class "SUIVI TRAITEMENT" {
-""//FK RUN_ID         integer      not null//""
-""**PK EXEC_ID        integer**""
+class T_SUIV_TRMT {
+""**PK EXEC_ID        char[36]**""
 ""   SCRPT_NAME     varchar[250] not null""
 ""   EXEC_STRT_DTTM timestamp[0] not null""
 ""   EXEC_END_DTTM  timestamp[0]""
 ""   EXEC_STTS_CD   varchar[10]  not null""
 }
 
-class "SUIVI RUN" {
-""**PK RUN_ID        integer**""
+class T_SUIV_RUN {
+""**PK EXEC_ID       char[36]**""
 ""   RUN_STRT_DTTM timestamp[0] not null""
 ""   RUN_END_DTTM  timestamp[0]""
 ""   RUN_STTS_CD   varchar[10]  not null""
@@ -127,31 +126,39 @@ class "SUIVI RUN" {
 
 
 
-"TREATMENT" -- MEDICINE
-"TREATMENT" -- CONSULTATION
-"CONSULTATION" -- STAFF
-"CONSULTATION" -- INDIVIDUAL
+O_TRET -- R_MEDC
+O_TRET -- O_CONS
+O_CONS -- O_STFF
+O_CONS -- O_INDV
 
-"HOSPITALIZATION" -- CONSULTATION
-"HOSPITALIZATION" -- ROOM
-"HOSPITALIZATION" -- STAFF
+O_HOSP -- O_CONS
+O_HOSP -- R_ROOM
+O_HOSP -- O_STFF
 
-"SUIVI TRAITEMENT" -- ROOM
-"SUIVI TRAITEMENT" -- TREATMENT
-"SUIVI TRAITEMENT" -- INDIVIDUAL
-"SUIVI TRAITEMENT" -- STAFF
-"SUIVI TRAITEMENT" -- TELEPHONE
-"SUIVI TRAITEMENT" -- ADDRESS
-"SUIVI TRAITEMENT" -- CONSULTATION
-"SUIVI TRAITEMENT" -- HOSPITALIZATION
-"SUIVI TRAITEMENT" -- MEDICINE
+T_SUIV_TRMT -- R_ROOM
+T_SUIV_TRMT -- O_TRET
+T_SUIV_TRMT -- O_INDV
+T_SUIV_TRMT -- O_STFF
+T_SUIV_TRMT -- O_TELP
+T_SUIV_TRMT -- O_ADDR
+T_SUIV_TRMT -- O_CONS
+T_SUIV_TRMT -- O_HOSP
+T_SUIV_TRMT -- R_MEDC
 
-"SUIVI RUN" -- "SUIVI TRAITEMENT"
+T_SUIV_RUN -- R_ROOM
+T_SUIV_RUN -- O_TRET
+T_SUIV_RUN -- O_INDV
+T_SUIV_RUN -- O_STFF
+T_SUIV_RUN -- O_TELP
+T_SUIV_RUN -- O_ADDR
+T_SUIV_RUN -- O_CONS
+T_SUIV_RUN -- O_HOSP
+T_SUIV_RUN -- R_MEDC
 
 
-"STAFF" -- PARTY
+O_STFF -- R_PART
 
-"INDIVIDUAL" -- PARTY
+O_INDV -- R_PART
 
 
 @enduml
