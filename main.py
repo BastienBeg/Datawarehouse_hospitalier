@@ -1,0 +1,41 @@
+from scripts.utils import SFConnector
+from scripts.install_sid import install_sid
+import dotenv
+from loguru import logger
+from datetime import datetime
+from pathlib import Path
+import argparse
+
+
+# Charge les variables environnement automatiquement
+dotenv.load_dotenv()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-D", "--data-path", help="Chemin de la base de données. Le chemin doit être celui du dossier 'Data Hospital'.",
+                        default="./Inputs_Projets_NF26_AI07/Data Hospital")
+    parser.add_argument(
+        "-l", "--log-level", help="Niveau de log. 'INFO' par défaut. Options possibles : ['DEBUG', 'INFO', 'ERROR', 'CRITICAL']", default="INFO")
+    parser.add_argument("-S", "--install_sid",
+                        help="Indiquer s'il faut exécuter la fonction 'install_sid'.", action="store_true")
+    args = parser.parse_args()
+    print(args.install_sid)
+    connector = SFConnector()
+    if args.install_sid:
+        install_sid(connector)
+    # DATA_PATH = Path(args.data-path)
+    # try:
+    #     DAY_FOLDERS = [f.name for f in DATA_PATH.iterdir() if f.is_dir()]
+    #     if not DAY_FOLDERS:
+    #         logger.error(
+    #             "Aucun dossier quotidien trouvé dans {data_path}", data_path=DATA_PATH)
+    #         raise FileNotFoundError(
+    #             f"Aucun dossier quotidien trouvé dans {DATA_PATH}.")
+
+    #     ingest_data(DATA_PATH, DAY_FOLDERS[0])
+    # except Exception as exc:
+    #     logger.exception(
+    #         "Erreur lors de l'ingestion des données : {error}", error=exc)
+    #     raise
+    del connector

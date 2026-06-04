@@ -8,31 +8,25 @@ Le script :
 """
 
 # Import des packages et config des variables globales
-import snowflake.connector
-import os
 import sys
-import dotenv
 from loguru import logger
 from datetime import datetime
 from pathlib import Path
-from utils import SFConnector
+from .utils import SFConnector
 
-# Charge les variables environnement automatiquement
-dotenv.load_dotenv()
+# Configuration du logging
+LOG_DIR = Path(__file__).resolve().parent / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+LOG_FILE = LOG_DIR / f"install_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+
+# On sauvegarde le fichier de log
+logger.add(LOG_FILE)
 
 SQL_DIR = Path(__file__).resolve().parent.parent / "sql_sources"
 SQL_CREATE_DATABASES = SQL_DIR / "create_schema.sql"
 SQL_CREATE_TABLES_STG = SQL_DIR / "create_stg.sql"
 SQL_CREATE_TABLES_SOC = SQL_DIR / "create_soc.sql"
 SQL_CREATE_TABLES_TCH = SQL_DIR / "create_tch.sql"
-
-# Configuration du logging
-LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
-LOG_DIR.mkdir(exist_ok=True)
-LOG_FILE = LOG_DIR / f"install_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
-
-# On sauvegarde le fichier de log
-logger.add(LOG_FILE)
 
 
 def read_sql(path: Path) -> list[str]:
@@ -44,13 +38,12 @@ def read_sql(path: Path) -> list[str]:
     return statements
 
 
-def main():
+def install_sid(connector: SFConnector):
     logger.info("-" * 30)
     logger.info("DÉMARRAGE install_sid.py")
     logger.info("-" * 30)
 
     try:
-        connector = SFConnector()
         # Création des bases de données et scémas if not exists
 
         logger.info("--- Étape 1 : Création des bases de données ---")
@@ -72,7 +65,6 @@ def main():
         stmts = read_sql(SQL_CREATE_TABLES_TCH)
         connector.exec_statements(stmts, "TCH")
 
-        del connector
         logger.info("-" * 30)
         logger.info("install_sid.py TERMINÉ AVEC SUCCÈS")
         logger.info(f"Log écrit dans : {LOG_FILE}")
@@ -84,7 +76,3 @@ def main():
         logger.info("install_sid.py TERMINÉ AVEC ERREUR (voir log)")
         logger.info("-" * 30)
         sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
