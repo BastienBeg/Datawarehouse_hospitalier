@@ -15,6 +15,7 @@ import dotenv
 from loguru import logger
 from datetime import datetime
 from pathlib import Path
+from utils import SFConnector
 
 # Charge les variables environnement automatiquement
 dotenv.load_dotenv()
@@ -33,23 +34,6 @@ LOG_FILE = LOG_DIR / f"install_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
 # On sauvegarde le fichier de log
 logger.add(LOG_FILE)
 
-def get_snowflake_conn():
-    """
-    Établit une connexion à Snowflake avec les variables d'environnement.
-    """
-    try:
-        conn = snowflake.connector.connect(
-            user=os.getenv("DBT_SNOWFLAKE_USER"),
-            password=os.getenv("DBT_SNOWFLAKE_PASSWORD"),
-            account=os.getenv("DBT_SNOWFLAKE_ACCOUNT"),
-            warehouse=os.getenv("DBT_SNOWFLAKE_WAREHOUSE"),
-            role=os.getenv("DBT_SNOWFLAKE_ROLE"),
-        )
-        logger.info("Connexion à Snowflake réussie")
-        return conn
-    except Exception as e:
-        logger.error(f"Erreur de connexion à Snowflake: {e}")
-        sys.exit(1)
 
 def read_sql(path: Path) -> list[str]:
     """
@@ -60,49 +44,35 @@ def read_sql(path: Path) -> list[str]:
     return statements
 
 
-def exec_statements(cursor, statements: list[str], label: str):
-    """
-    Exécute chaque statement SQL à partir du cursor de connexion à Snowflake et log le résultat.
-    """
-    for i, stmt in enumerate(statements, 1):
-        preview = stmt[:80].replace("\n", " ")
-        try:
-            cursor.execute(stmt)
-            logger.info(f"  [{label}] stmt {i}/{len(statements)} OK → {preview}...")
-        except Exception as e:
-            logger.warning(f"  [{label}] stmt {i}/{len(statements)} WARN → {preview}... | {e}")
-
 def main():
     logger.info("-" * 30)
     logger.info("DÉMARRAGE install_sid.py")
     logger.info("-" * 30)
 
     try:
-        conn = get_snowflake_conn()
-        cur = conn.cursor()
+        connector = SFConnector()
         # Création des bases de données et scémas if not exists
 
         logger.info("--- Étape 1 : Création des bases de données ---")
         stmts = read_sql(SQL_CREATE_DATABASES)
-        exec_statements(cur, stmts, "databases")
+        connector.exec_statements(stmts, "databases")
 
         # Drop + Create des tables STG (recréées à chaque run)
         logger.info("--- Étape 2 : Tables STG (DROP + CREATE) ---")
         stmts = read_sql(SQL_CREATE_TABLES_STG)
-        exec_statements(cur, stmts, "STG")
+        connector.exec_statements(stmts, "STG")
 
         # Création des tables soc si elles n'existent pas (jamais écrasées)
         logger.info("--- Étape 3 : Tables SOC (CREATE IF NOT EXISTS) ---")
         stmts = read_sql(SQL_CREATE_TABLES_SOC)
-        exec_statements(cur, stmts, "SOC")
+        connector.exec_statements(stmts, "SOC")
 
         # Création des tables tch si elles n'existent pas (jamais écrasées)
         logger.info("--- Étape 4 : Tables TCH (CREATE IF NOT EXISTS) ---")
         stmts = read_sql(SQL_CREATE_TABLES_TCH)
-        exec_statements(cur, stmts, "TCH")
+        connector.exec_statements(stmts, "TCH")
 
-        cur.close()
-        conn.close()
+        del connector
         logger.info("-" * 30)
         logger.info("install_sid.py TERMINÉ AVEC SUCCÈS")
         logger.info(f"Log écrit dans : {LOG_FILE}")
@@ -114,6 +84,7 @@ def main():
         logger.info("install_sid.py TERMINÉ AVEC ERREUR (voir log)")
         logger.info("-" * 30)
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
