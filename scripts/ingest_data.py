@@ -1,10 +1,8 @@
 from datetime import datetime
 from pathlib import Path
 import csv
-import argparse
-import sys
 from loguru import logger
-
+from .utils import SFConnector
 
 LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
 LOG_DIR.mkdir(exist_ok=True)
@@ -64,7 +62,7 @@ def get_sql_from_file(path: Path, table_name: str, sep: str = ";") -> str:
     return insert_many_sql
 
 
-def ingest_data(data_path: str, day_folder: str):
+def ingest_data(connector: SFConnector, data_path: str, day_folder: str):
     """Ingère les données à partir d'un dossier quotidien spécifique.
 
     Params:
@@ -97,5 +95,6 @@ def ingest_data(data_path: str, day_folder: str):
         all_sql_requests))
     logger.debug(
         "Requêtes SQL générées : {requests}", requests=all_sql_requests)
+    connector.exec_statements(all_sql_requests, "STG")
 
     return

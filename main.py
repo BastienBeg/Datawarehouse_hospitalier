@@ -5,6 +5,7 @@ from loguru import logger
 from datetime import datetime
 from pathlib import Path
 import argparse
+from scripts.ingest_data import ingest_data
 
 
 # Charge les variables environnement automatiquement
@@ -24,18 +25,18 @@ if __name__ == "__main__":
     connector = SFConnector()
     if args.install_sid:
         install_sid(connector)
-    # DATA_PATH = Path(args.data-path)
-    # try:
-    #     DAY_FOLDERS = [f.name for f in DATA_PATH.iterdir() if f.is_dir()]
-    #     if not DAY_FOLDERS:
-    #         logger.error(
-    #             "Aucun dossier quotidien trouvé dans {data_path}", data_path=DATA_PATH)
-    #         raise FileNotFoundError(
-    #             f"Aucun dossier quotidien trouvé dans {DATA_PATH}.")
+    DATA_PATH = Path(args.data_path)
+    try:
+        DAY_FOLDERS = [f.name for f in DATA_PATH.iterdir() if f.is_dir()]
+        if not DAY_FOLDERS:
+            logger.error(
+                "Aucun dossier quotidien trouvé dans {data_path}", data_path=DATA_PATH)
+            raise FileNotFoundError(
+                f"Aucun dossier quotidien trouvé dans {DATA_PATH}.")
 
-    #     ingest_data(DATA_PATH, DAY_FOLDERS[0])
-    # except Exception as exc:
-    #     logger.exception(
-    #         "Erreur lors de l'ingestion des données : {error}", error=exc)
-    #     raise
+        ingest_data(connector, DATA_PATH, DAY_FOLDERS[0])
+    except Exception as exc:
+        logger.exception(
+            "Erreur lors de l'ingestion des données : {error}", error=exc)
+        raise
     del connector
