@@ -37,7 +37,6 @@ def read_sql(path: Path) -> list[str]:
     statements = [s.strip() for s in sql.split(";") if s.strip()]
     return statements
 
-
 def install_sid(connector: SFConnector):
     logger.info("-" * 30)
     logger.info("DÉMARRAGE install_sid.py")
