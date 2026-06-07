@@ -27,8 +27,6 @@ class SFConnector:
         account   = os.getenv("DBT_SNOWFLAKE_ACCOUNT")
         warehouse = os.getenv("DBT_SNOWFLAKE_WAREHOUSE")
         role      = os.getenv("DBT_SNOWFLAKE_ROLE")
-        database  = os.getenv("DBT_SNOWFLAKE_DATABASE", "STG")
-        schema    = os.getenv("DBT_SNOWFLAKE_SCHEMA", "PUBLIC")
         
         try:
             conn = snowflake.connector.connect(
@@ -37,8 +35,6 @@ class SFConnector:
                 account=account,
                 warehouse=warehouse,
                 role=role,
-                database=database,
-                schema=schema,
             )
             logger.info("Connexion à Snowflake réussie")
         except Exception as e:
@@ -49,16 +45,12 @@ class SFConnector:
             cur = conn.cursor()
             cur.execute(f"USE WAREHOUSE {warehouse}")
             logger.info("Warehouse actif : {wh}", wh=warehouse)
-            cur.execute(f"USE DATABASE {database}")
-            logger.info("Database active : {db}", db=database)
-            cur.execute(f"USE SCHEMA {schema}")
-            logger.info("Schéma actif : {sc}", sc=schema)
             cur.close()
         except Exception as e:
             logger.error(
                 "Impossible d'activer le contexte Snowflake "
-                "(warehouse={wh}, database={db}, schema={sc}) : {error}",
-                wh=warehouse, db=database, sc=schema, error=e,
+                "(warehouse={wh}) : {error}",
+                wh=warehouse, error=e,
             )
             conn.close()
             sys.exit(1)
@@ -74,10 +66,10 @@ class SFConnector:
             try:
                 self.cursor.execute(stmt)
                 logger.info(
-                    f"  [{label}] stmt {i}/{len(statements)} OK → {preview}...")
+                    f"  [{label}] stmt {i}/{len(statements)} OK -> {preview}...")
             except Exception as e:
                 logger.warning(
-                    f"  [{label}] stmt {i}/{len(statements)} WARN → {preview}... | {e}")
+                    f"  [{label}] stmt {i}/{len(statements)} WARN -> {preview}... | {e}")
 
     def validate_columns(
         self,
@@ -205,4 +197,4 @@ class SFConnector:
     def __del__(self):
         self.cursor.close()
         self.connection.close()
-        logger.info(f"Connection to Snowflake has been closed.")
+        logger.info(f"Connexion Snowflake fermée.")
