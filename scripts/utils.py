@@ -22,19 +22,48 @@ class SFConnector:
         """
         Établit une connexion à Snowflake avec les variables d'environnement.
         """
+        
+        user      = os.getenv("DBT_SNOWFLAKE_USER")
+        account   = os.getenv("DBT_SNOWFLAKE_ACCOUNT")
+        warehouse = os.getenv("DBT_SNOWFLAKE_WAREHOUSE")
+        role      = os.getenv("DBT_SNOWFLAKE_ROLE")
+        database  = os.getenv("DBT_SNOWFLAKE_DATABASE", "STG")
+        schema    = os.getenv("DBT_SNOWFLAKE_SCHEMA", "PUBLIC")
+        
         try:
             conn = snowflake.connector.connect(
-                user=os.getenv("DBT_SNOWFLAKE_USER"),
+                user=user,
                 password=os.getenv("DBT_SNOWFLAKE_PASSWORD"),
-                account=os.getenv("DBT_SNOWFLAKE_ACCOUNT"),
-                warehouse=os.getenv("DBT_SNOWFLAKE_WAREHOUSE"),
-                role=os.getenv("DBT_SNOWFLAKE_ROLE"),
+                account=account,
+                warehouse=warehouse,
+                role=role,
+                database=database,
+                schema=schema,
             )
             logger.info("Connexion à Snowflake réussie")
-            return conn
         except Exception as e:
             logger.error(f"Erreur de connexion à Snowflake: {e}")
             sys.exit(1)
+        
+        try:
+            cur = conn.cursor()
+            cur.execute(f"USE WAREHOUSE {warehouse}")
+            logger.info("Warehouse actif : {wh}", wh=warehouse)
+            cur.execute(f"USE DATABASE {database}")
+            logger.info("Database active : {db}", db=database)
+            cur.execute(f"USE SCHEMA {schema}")
+            logger.info("Schéma actif : {sc}", sc=schema)
+            cur.close()
+        except Exception as e:
+            logger.error(
+                "Impossible d'activer le contexte Snowflake "
+                "(warehouse={wh}, database={db}, schema={sc}) : {error}",
+                wh=warehouse, db=database, sc=schema, error=e,
+            )
+            conn.close()
+            sys.exit(1)
+        
+        return conn
 
     def exec_statements(self, statements: list[str], label: str):
         """

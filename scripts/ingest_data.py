@@ -107,8 +107,8 @@ def get_sql_from_file(
         count=len(all_rows_values),
     )
     
-    # Ajout du warehouse et du schéma dans le SQL pour éviter les erreurs de contexte
-    insert_many_sql = f"USE WAREHOUSE COMPUTE_WH;\nUSE SCHEMA {db}.{schema};\n" + insert_many_sql
+    # # Ajout du warehouse et du schéma dans le SQL pour éviter les erreurs de contexte
+    # insert_many_sql = f"USE WAREHOUSE COMPUTE_WH;\nUSE SCHEMA {db}.{schema};\n" + insert_many_sql
     
     return insert_many_sql, csv_columns
 
@@ -321,7 +321,7 @@ if __name__ == "__main__":
     # test rapide
     data_path = "./Inputs_Projets_NF26_AI07/Data Hospital"
     day_folder = "BDD_HOSPITAL_20260430"
-    # ingest_data(data_path, day_folder)
+    ingest_data(data_path, day_folder)
     # tente de se connecter à snowflake pour vérifier la connexion et le logging
-    sf = SFConnector()
-    sf.close()
+    # sf = SFConnector()
+    # sf.close()
