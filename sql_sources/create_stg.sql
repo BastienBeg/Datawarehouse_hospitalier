@@ -84,12 +84,19 @@ CREATE TABLE STG.PUBLIC.CONSULTATION (
     INDIC_HOSPI      VARCHAR
 );
 
+
+-- ************************************************************
+-- Problème de match entre les fichiers sources et le document de spécification :
+-- - Les colonnes ID_CONSULT et NO_CHAMBRE données dans les spec sont nommées ID_CONSULT_HOSPI
+--   et NO_CHAMBRE_HOSPI dans les fichiers sources
+-- On s'adapte pour l'instant en modifiant les tables de staging
+-- ************************************************************
 -- Creation de la table staging pour le fichier HOSPITALISATION
 DROP TABLE IF EXISTS STG.PUBLIC.HOSPITALISATION;
 CREATE TABLE STG.PUBLIC.HOSPITALISATION (
     ID_HOSPI              VARCHAR,
-    ID_CONSULT            VARCHAR,
-    NO_CHAMBRE            VARCHAR,
+    ID_CONSULT_HOSPI      VARCHAR,
+    NO_CHAMBRE_HOSPI      VARCHAR,
     TS_DEBUT_HOSPI        VARCHAR,
     TS_FIN_HOSPI          VARCHAR,
     COUT_HOSPI            VARCHAR,

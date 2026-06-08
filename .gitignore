@@ -10,3 +10,4 @@ __MACOSX
 /logs/*
 !/logs/.gitkeep
 data/
+/".
