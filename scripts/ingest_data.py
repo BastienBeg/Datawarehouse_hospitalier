@@ -1,31 +1,25 @@
 from datetime import datetime
 from pathlib import Path
 import csv
-import argparse
 import json
-import sys
 from loguru import logger
 
 from .utils import SFConnector
 
 
-SCHEMAS_PATH = Path(__file__).resolve().parent / "schema.json"
+SCHEMAS_PATH = Path(__file__).resolve().parent.joinpath("schema.json")
 
-LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
-LOG_DIR.mkdir(exist_ok=True)
-LOG_FILE = LOG_DIR / f"ingest_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+# Configuration du logging
+LOG_DIR = Path(__file__).resolve().parent.parent.joinpath("logs")
+LOG_DIR.mkdir(exist_ok=True, parents=True)
+LOG_FILE = LOG_DIR.joinpath(f"log_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
 
+# On sauvegarde le fichier de log
 logger.add(LOG_FILE)
 
 
-def get_sql_from_file(
-    path: Path,
-    table_name: str,
-    schema_columns: list[str],
-    db: str = "STG",
-    schema: str = "PUBLIC",
-    sep: str = ";",
-) -> tuple[str, list[str]]:
+def get_insert_query_from_file(file_path: Path, table_name: str, schema_columns: list[str], 
+                      db: str = "STG", schema: str = "PUBLIC", sep: str = ";") -> tuple[str, list[str]]:
     """Génère dynamiquement une unique requête INSERT INTO (Insert Many)
     à partir d'un fichier CSV/TXT. Renvoie également la liste des colonnes utilisées pour l'insertion.
 
@@ -35,44 +29,36 @@ def get_sql_from_file(
         schema_columns (list[str]): liste des colonnes du schéma (fichier json).
         db (str): nom de la base de données. Par défaut "STG".
         schema (str): nom du schéma. Par défaut "PUBLIC".
-        sep (str): séparateur du fichier (par défaut ";").
+        sep (str): séparateur du fichier. Par défaut ";".
     """
     
-    if not path.exists():
-        logger.error("Fichier introuvable : {path}", path=path)
-        raise FileNotFoundError(f"Le fichier {path} est introuvable.")
-    if not path.is_file():
-        logger.error("Le chemin n'est pas un fichier : {path}", path=path)
-        raise FileNotFoundError(
-            f"Le chemin fourni ne correspond pas à un fichier : {path}")
+    if not file_path.exists():
+        logger.error("Fichier introuvable : {file_path}", file_path=file_path)
+        raise FileNotFoundError(f"Le fichier {file_path} est introuvable.")
+    
+    if not file_path.is_file():
+        logger.error("Le chemin n'est pas un fichier : {file_path}", file_path=file_path)
+        raise FileNotFoundError(f"Le chemin fourni ne correspond pas à un fichier : {file_path}")
 
-    logger.debug(
-        "Lecture du fichier {path} pour la table {table_name}", path=path, table_name=table_name)
+    logger.debug("Lecture du fichier {path} pour la table {table_name}", path=file_path, table_name=table_name)
     
 
-    with open(path, mode="r", encoding="utf-8") as file:
+    with open(file_path, mode="r", encoding="utf-8") as file:
         reader = csv.reader(file, delimiter=sep)
 
         raw_headers = next(reader)
         csv_columns = [h.strip().upper() for h in raw_headers if h.strip()]
-        logger.debug(
-            "Colonnes lues dans le fichier {file} : {cols}",
-            file=path.name,
-            cols=csv_columns,
-        )
+        logger.debug("Colonnes lues dans le fichier {file} : {cols}", file=file_path.name, cols=csv_columns)
 
         # Lectures des lignes de données
         all_rows_values: list[str] = []
-        for row_num, row in enumerate(reader, start=2): # start=2 car ligne 1 = entête
+        for _, row in enumerate(reader, start=2): # start=2 car ligne 1 = entête
             # Ignorer les lignes vides ou composées uniquement de valeurs vides
             if not row or all(val.strip() == "" for val in row):
                 continue
 
             # Construire un mapping colonne -> valeur pour respecter l'ordre du schéma
-            row_dict = {
-                col: val.strip()
-                for col, val in zip(csv_columns, row)
-            }
+            row_dict = {col: val.strip() for col, val in zip(csv_columns, row)}
             
             cleaned_values: list[str] = []
             for col in schema_columns:
@@ -88,7 +74,7 @@ def get_sql_from_file(
         logger.warning(
             "Aucune ligne de données trouvée dans le fichier {file}. "
             "Aucun INSERT ne sera généré pour la table {table}.",
-            file=path.name,
+            file=file_path.name,
             table=table_name,
         )
         return "", csv_columns
@@ -97,15 +83,9 @@ def get_sql_from_file(
     full_table_name  = f"{db}.{schema}.{table_name}"
     columns_joined   = ", ".join(schema_columns)
     values_block     = ",\n".join(all_rows_values)
-    insert_many_sql  = (
-        f"INSERT INTO {full_table_name} ({columns_joined}) VALUES\n{values_block};"
-    )
+    insert_many_sql  = f"INSERT INTO {full_table_name} ({columns_joined}) VALUES\n{values_block};"
 
-    logger.debug(
-        "Requête INSERT générée pour {table} : {count} lignes.",
-        table=table_name,
-        count=len(all_rows_values),
-    )
+    logger.debug("Requête INSERT générée pour {table} : {count} lignes.",table=table_name,count=len(all_rows_values))
     
     # # Ajout du warehouse et du schéma dans le SQL pour éviter les erreurs de contexte
     # insert_many_sql = f"USE WAREHOUSE COMPUTE_WH;\nUSE SCHEMA {db}.{schema};\n" + insert_many_sql
@@ -126,12 +106,8 @@ def load_schemas(schemas_path: Path) -> dict:
         json.JSONDecodeError: si le contenu du fichier est invalide.
     """
     if not schemas_path.exists():
-        logger.error(
-            "Fichier de schémas introuvable : {path}", path=schemas_path
-        )
-        raise FileNotFoundError(
-            f"Le fichier de schémas est introuvable : {schemas_path}"
-        )
+        logger.error("Fichier de schémas introuvable : {schemas_path}", schemas_path=schemas_path)
+        raise FileNotFoundError(f"Le fichier de schémas est introuvable : {schemas_path}")
 
     with open(schemas_path, mode="r", encoding="utf-8") as f:
         schemas = json.load(f)
@@ -139,11 +115,7 @@ def load_schemas(schemas_path: Path) -> dict:
     # Filtrer la clé de commentaire éventuelle
     schemas = {k: v for k, v in schemas.items() if not k.startswith("_")}
 
-    logger.debug(
-        "Schémas chargés depuis {path} : {tables}",
-        path=schemas_path,
-        tables=list(schemas.keys()),
-    )
+    logger.debug("Schémas chargés depuis {path} : {tables}", path=schemas_path, tables=list(schemas.keys()),)
     return schemas
 
 def extract_table_name(file_name: str) -> str:
@@ -161,7 +133,7 @@ def extract_table_name(file_name: str) -> str:
     return file_name.split("_")[0].upper()
 
 
-def ingest_data(data_path: str, day_folder: str) -> None:
+def ingest_data(day_folder_path: Path) -> None:
     """Ingère les données à partir d'un dossier quotidien spécifique.
     
     Pour chaque fichier du dossier :
@@ -172,36 +144,30 @@ def ingest_data(data_path: str, day_folder: str) -> None:
       5. Ingestion : DELETE FROM + INSERT INTO dans Snowflake.
 
     Params:
-        day_folder (str): Le nom ou le chemin du dossier à ingérer (ex: "BDD_HOSPITAL_20260430").
+        day_folder (Path): Le chemin du dossier à ingérer (ex: Path("./Inputs_Projets_NF26_AI07/Data Hospital/BDD_HOSPITAL_20260430")).
     """
-    complete_folder_path = data_path / Path(day_folder)
-    logger.info(
-        "Démarrage de l'ingestion pour le dossier {folder}", folder=complete_folder_path)
+    logger.info("Démarrage de l'ingestion pour le dossier {folder}", folder=day_folder_path)
 
     # Vérification de l'existence du dossier d'ingestion
-    if not complete_folder_path.exists() or not complete_folder_path.is_dir():
-        logger.error(
-            "Le dossier d'ingestion est introuvable ou n'est pas un dossier : {folder}", folder=complete_folder_path)
-        raise FileNotFoundError(
-            f"Le dossier {complete_folder_path} est introuvable ou invalide.")
+    if not day_folder_path.exists() or not day_folder_path.is_dir():
+        logger.error("Le dossier d'ingestion est introuvable ou n'est pas un dossier : {folder}", folder=day_folder_path)
+        raise FileNotFoundError(f"Le dossier {day_folder_path} est introuvable ou invalide.")
         
     # Chargement des schémas de tables depuis le fichier JSON
     schemas = load_schemas(SCHEMAS_PATH)
 
     # On liste les fichiers à traiter 
-    files_in_folder = [f for f in complete_folder_path.iterdir() if f.is_file()]
+    files_in_folder = [f for f in day_folder_path.iterdir() if f.is_file()]
+
+    if not files_in_folder:
+        logger.warning("Le dossier {folder} est vide. Aucune ingestion effectuée.", folder=day_folder_path)
+        return
+
     logger.info(
         "{count} fichier(s) trouvé(s) dans le dossier {folder}.",
         count=len(files_in_folder),
-        folder=complete_folder_path,
+        folder=day_folder_path,
     )
-
-    if not files_in_folder:
-        logger.warning(
-            "Le dossier {folder} est vide. Aucune ingestion effectuée.",
-            folder=complete_folder_path,
-        )
-        return
     
     # Connexion à Snowflake
     sf = SFConnector()
@@ -242,8 +208,8 @@ def ingest_data(data_path: str, day_folder: str) -> None:
         
         try:
             # Lecture du fichier et génération du SQL
-            insert_sql, csv_columns = get_sql_from_file(
-                path=file_path,
+            insert_sql, csv_columns = get_insert_query_from_file(
+                file_path=file_path,
                 table_name=table_name,
                 schema_columns=schema_columns,
                 db=db,
@@ -319,9 +285,9 @@ def ingest_data(data_path: str, day_folder: str) -> None:
 
 if __name__ == "__main__":
     # test rapide
-    data_path = "./Inputs_Projets_NF26_AI07/Data Hospital"
-    day_folder = "BDD_HOSPITAL_20260430"
-    ingest_data(data_path, day_folder)
+    data_path = Path("./Inputs_Projets_NF26_AI07/Data Hospital")
+    day_folder_path = data_path.joinpath("BDD_HOSPITAL_20260430")
+    ingest_data(day_folder_path)
     # tente de se connecter à snowflake pour vérifier la connexion et le logging
     # sf = SFConnector()
     # sf.close()

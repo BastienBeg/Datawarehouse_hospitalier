@@ -1,13 +1,3 @@
-"""
-Script d'installation du SID (système d'information décisionnel)
-Le script :
-  1. Crée les bases de données (STG, WRK, SOC, TCH) si elles n'existent pas
-  2. Recrée les tables STG et WRK (DROP + CREATE)
-  3. Crée les tables SOC et TCH uniquement si elles n'existent pas (jamais écrasées)
-  4. Log toutes les actions dans logs/install_YYYYMMDD.log
-"""
-
-# Import des packages et config des variables globales
 import sys
 from loguru import logger
 from datetime import datetime
@@ -15,20 +5,20 @@ from pathlib import Path
 
 from .utils import SFConnector
 
+# Fichiers SQL
+SQL_DIR = Path(__file__).resolve().parent.parent.joinpath("sql_sources")
+SQL_CREATE_DATABASES = SQL_DIR.joinpath("create_schema.sql")
+SQL_CREATE_TABLES_STG = SQL_DIR.joinpath("create_stg.sql")
+SQL_CREATE_TABLES_SOC = SQL_DIR.joinpath("create_soc.sql")
+SQL_CREATE_TABLES_TCH = SQL_DIR.joinpath("create_tch.sql")
+
 # Configuration du logging
-LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
-LOG_DIR.mkdir(exist_ok=True)
-LOG_FILE = LOG_DIR / f"install_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+LOG_DIR = Path(__file__).resolve().parent.parent.joinpath("logs")
+LOG_DIR.mkdir(exist_ok=True, parents=True)
+LOG_FILE = LOG_DIR.joinpath(f"log_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
 
 # On sauvegarde le fichier de log
 logger.add(LOG_FILE)
-
-SQL_DIR = Path(__file__).resolve().parent.parent / "sql_sources"
-SQL_CREATE_DATABASES = SQL_DIR / "create_schema.sql"
-SQL_CREATE_TABLES_STG = SQL_DIR / "create_stg.sql"
-SQL_CREATE_TABLES_SOC = SQL_DIR / "create_soc.sql"
-SQL_CREATE_TABLES_TCH = SQL_DIR / "create_tch.sql"
-
 
 def read_sql(path: Path) -> list[str]:
     """
@@ -38,13 +28,23 @@ def read_sql(path: Path) -> list[str]:
     statements = [s.strip() for s in sql.split(";") if s.strip()]
     return statements
 
-def install_sid(connector: SFConnector):
+def install_sid(connector: SFConnector) -> None:
+    """
+    Installe le Système d'Information Décisionnel (SID) :
+        1. Création des databases et des schémas s'ils n'existent pas
+        2. Re-création des tables de la database STG (DROP + CREATE)
+        3. Création des tables de la database SOC si elles n'existent pas (jamais écrasées)
+        4. Création des tables de la database TCH si elles n'existent pas (jamais écrasées)
+        
+    Toutes les informations sont loggées dans logs/install/install_YYYYMMDD_hhmmss.log
+    """
+    
     logger.info("-" * 30)
     logger.info("DÉMARRAGE install_sid.py")
     logger.info("-" * 30)
 
     try:
-        # Création des bases de données et scémas if not exists
+        # Création des bases de données et schémas if not exists
 
         logger.info("--- Étape 1 : Création des bases de données ---")
         stmts = read_sql(SQL_CREATE_DATABASES)
@@ -67,12 +67,13 @@ def install_sid(connector: SFConnector):
 
         logger.info("-" * 30)
         logger.info("install_sid.py TERMINÉ AVEC SUCCÈS")
-        logger.info(f"Log écrit dans : {LOG_FILE}")
+        logger.info(f"Log sauvegardé dans : {LOG_FILE}")
         logger.info("-" * 30)
 
     except Exception as e:
         logger.error(f"ERREUR CRITIQUE : {e}", exc_info=True)
         logger.info("-" * 30)
-        logger.info("install_sid.py TERMINÉ AVEC ERREUR (voir log)")
+        logger.info("install_sid.py TERMINÉ AVEC ERREUR")
+        logger.info(f"Log sauvegardé dans : {LOG_FILE}")
         logger.info("-" * 30)
         sys.exit(1)

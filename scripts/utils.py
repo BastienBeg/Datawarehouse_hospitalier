@@ -2,15 +2,6 @@ import snowflake.connector
 import os
 import sys
 from loguru import logger
-from pathlib import Path
-from datetime import datetime
-
-
-# Configuration du logging
-LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
-LOG_DIR.mkdir(exist_ok=True)
-LOG_FILE = LOG_DIR / f"install_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
-
 
 class SFConnector:
     def __init__(self) -> None:
@@ -28,6 +19,7 @@ class SFConnector:
         warehouse = os.getenv("DBT_SNOWFLAKE_WAREHOUSE")
         role      = os.getenv("DBT_SNOWFLAKE_ROLE")
 
+        # Connexion à Snowflake
         try:
             conn = snowflake.connector.connect(
                 user=user,
@@ -41,6 +33,7 @@ class SFConnector:
             logger.error(f"Erreur de connexion à Snowflake: {e}")
             sys.exit(1)
         
+        # Utilisation du datawarehouse COMPUTE_WH
         try:
             cur = conn.cursor()
             cur.execute(f"USE WAREHOUSE {warehouse}")
@@ -57,7 +50,7 @@ class SFConnector:
         
         return conn
 
-    def exec_statements(self, statements: list[str], label: str):
+    def exec_statements(self, statements: list[str], label: str) -> None:
         """
         Exécute chaque statement SQL à partir du cursor de connexion à Snowflake et log le résultat.
         """
@@ -65,18 +58,13 @@ class SFConnector:
             preview = stmt[:80].replace("\n", " ")
             try:
                 self.cursor.execute(stmt)
-                logger.info(
-                    f"  [{label}] stmt {i}/{len(statements)} OK -> {preview}...")
+                logger.info("  [{label}] stmt {i}/{nb_statements} OK -> {preview}...", 
+                            label=label, i=i, nb_statements=len(statements), preview=preview)
             except Exception as e:
-                logger.warning(
-                    f"  [{label}] stmt {i}/{len(statements)} WARN -> {preview}... | {e}")
+                logger.warning("  [{label}] stmt {i}/{nb_statements} WARN -> {preview}... | {e}",
+                               label=label, i=i, nb_statements=len(statements), preview=preview, e=e)
 
-    def validate_columns(
-        self,
-        csv_columns: list[str],
-        schema_columns: list[str],
-        table_name: str,
-    ) -> None:
+    def validate_columns(self, csv_columns: list[str], schema_columns: list[str], table_name: str) -> None:
         """Vérifie que les colonnes du CSV correspondent exactement au schéma STG.
 
         Args:
@@ -126,10 +114,7 @@ class SFConnector:
         sql = f"DELETE FROM {full_table_name}"
         try:
             self.cursor.execute(sql)
-            logger.info(
-                "Table {table} vidée avec succes (DELETE FROM).",
-                table=full_table_name,
-            )
+            logger.info("Table {table} vidée avec succes (DELETE FROM).", table=full_table_name)
         except Exception as e:
             logger.error(
                 "Echec du DELETE FROM {table} : {error}",
