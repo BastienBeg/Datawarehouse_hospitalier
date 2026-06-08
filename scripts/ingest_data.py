@@ -4,19 +4,12 @@ import csv
 import json
 from loguru import logger
 
+# Initialisation du logger si jamais le point d'entrée est ici
+from . import log_init
 from .utils import SFConnector
 
 
 SCHEMAS_PATH = Path(__file__).resolve().parent.joinpath("schema.json")
-
-# Configuration du logging
-LOG_DIR = Path(__file__).resolve().parent.parent.joinpath("logs")
-LOG_DIR.mkdir(exist_ok=True, parents=True)
-LOG_FILE = LOG_DIR.joinpath(f"log_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
-
-# On sauvegarde le fichier de log
-logger.add(LOG_FILE)
-
 
 def get_insert_query_from_file(file_path: Path, table_name: str, schema_columns: list[str], 
                       db: str = "STG", schema: str = "PUBLIC", sep: str = ";") -> tuple[str, list[str]]:

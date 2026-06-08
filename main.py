@@ -8,16 +8,11 @@ from scripts.utils import SFConnector
 from scripts.install_sid import install_sid
 from scripts.ingest_data import ingest_data
 
+# Initialisation du logger
+from scripts import log_init
+
 # Charge les variables environnement automatiquement
 dotenv.load_dotenv(override=True)
-
-# Configuration du logging
-LOG_DIR = Path(__file__).resolve().parent.joinpath("logs")
-LOG_DIR.mkdir(exist_ok=True, parents=True)
-LOG_FILE = LOG_DIR.joinpath(f"log_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
-
-# On sauvegarde le fichier de log
-logger.add(LOG_FILE)
 
 def main() -> None:
     """

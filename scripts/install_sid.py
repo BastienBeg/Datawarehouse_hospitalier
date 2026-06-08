@@ -1,8 +1,8 @@
 import sys
 from loguru import logger
-from datetime import datetime
 from pathlib import Path
 
+from .log_init import LOG_FILE
 from .utils import SFConnector
 
 # Fichiers SQL
@@ -11,14 +11,6 @@ SQL_CREATE_DATABASES = SQL_DIR.joinpath("create_schema.sql")
 SQL_CREATE_TABLES_STG = SQL_DIR.joinpath("create_stg.sql")
 SQL_CREATE_TABLES_SOC = SQL_DIR.joinpath("create_soc.sql")
 SQL_CREATE_TABLES_TCH = SQL_DIR.joinpath("create_tch.sql")
-
-# Configuration du logging
-LOG_DIR = Path(__file__).resolve().parent.parent.joinpath("logs")
-LOG_DIR.mkdir(exist_ok=True, parents=True)
-LOG_FILE = LOG_DIR.joinpath(f"log_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
-
-# On sauvegarde le fichier de log
-logger.add(LOG_FILE)
 
 def read_sql(path: Path) -> list[str]:
     """
