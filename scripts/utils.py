@@ -13,12 +13,12 @@ LOG_FILE = LOG_DIR / f"install_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
 
 
 class SFConnector:
-    def __init__(self):
+    def __init__(self) -> None:
         self.connection = self.get_snowflake_conn()
         self.cursor = self.connection.cursor()
         return
 
-    def get_snowflake_conn(self):
+    def get_snowflake_conn(self) -> None:
         """
         Établit une connexion à Snowflake avec les variables d'environnement.
         """
@@ -27,7 +27,7 @@ class SFConnector:
         account   = os.getenv("DBT_SNOWFLAKE_ACCOUNT")
         warehouse = os.getenv("DBT_SNOWFLAKE_WAREHOUSE")
         role      = os.getenv("DBT_SNOWFLAKE_ROLE")
-        
+
         try:
             conn = snowflake.connector.connect(
                 user=user,

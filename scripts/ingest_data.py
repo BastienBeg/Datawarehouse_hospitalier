@@ -1,13 +1,12 @@
 from datetime import datetime
 from pathlib import Path
 import csv
-# from .utils import SFConnector
-from utils import SFConnector
 import argparse
 import json
 import sys
 from loguru import logger
 
+from .utils import SFConnector
 
 
 SCHEMAS_PATH = Path(__file__).resolve().parent / "schema.json"
