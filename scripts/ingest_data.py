@@ -149,8 +149,8 @@ def ingest_data(day_folder_path: Path) -> None:
     # Chargement des schémas de tables depuis le fichier JSON
     schemas = load_schemas(SCHEMAS_PATH)
 
-    # On liste les fichiers à traiter 
-    files_in_folder = [f for f in day_folder_path.iterdir() if f.is_file()]
+    # On liste les fichiers à traiter (en enlevant les Zone.Identifier)
+    files_in_folder = [f for f in day_folder_path.iterdir() if f.is_file() and f.suffix != ".Identifier"]
 
     if not files_in_folder:
         logger.warning("Le dossier {folder} est vide. Aucune ingestion effectuée.", folder=day_folder_path)
