@@ -9,7 +9,7 @@ from scripts.install_sid import install_sid
 from scripts.ingest_data import ingest_data
 
 # Charge les variables environnement automatiquement
-dotenv.load_dotenv()
+dotenv.load_dotenv(override=True)
 
 def main() -> None:
     """
