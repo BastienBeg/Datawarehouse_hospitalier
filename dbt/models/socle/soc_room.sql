@@ -18,23 +18,15 @@
 ) }}
 
 SELECT
-    wrk.ROOM_NUM,
-    wrk.ROOM_NAME,
-    wrk.FLOR_NUM,
-    wrk.BULD_NAME,
-    wrk.ROOM_TYP,
-    wrk.ROOM_DAY_RATE,
-    wrk.CRTN_DT,
+    wrk_room.ROOM_NUM,
+    wrk_room.ROOM_NAME,
+    wrk_room.FLOR_NUM,
+    wrk_room.BULD_NAME,
+    wrk_room.ROOM_TYP,
+    wrk_room.ROOM_DAY_RATE,
+    wrk_room.CRTN_DT,
 
-    -- !! [Pas réussi] => Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
-    -- ~~ [Solution alternative] => Récupère l'EXEC_ID étant la dernière exécution lancée.
-    -- ~~ [Solution alternative] => Cela suppose qu'une même exécution ne tourne pas en parallèle avec lui-même
-    (
-        -- Sous-requête pour cibler la ligne la plus récente.
-        SELECT EXEC_ID
-        FROM TCH.PUBLIC.T_SUIV_RUN
-        ORDER BY RUN_STRT_DTTM DESC
-        LIMIT 1
-    ) AS EXEC_ID
+    -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+    $current_exec_id AS EXEC_ID
 
-FROM {{ ref('wrk_room') }} AS wrk
+FROM {{ ref('wrk_room') }} AS wrk_room

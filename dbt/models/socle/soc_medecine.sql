@@ -18,13 +18,14 @@
 ) }}
 
 SELECT
-    wrk.MEDC_ID,
-    wrk.MEDC_CD,
-    wrk.MEDC_NAME,
-    wrk.MEDC_COND,
-    wrk.MEDC_CATG,
-    wrk.MANF_BRND
+    wrk_medecine.MEDC_ID,
+    wrk_medecine.MEDC_CD,
+    wrk_medecine.MEDC_NAME,
+    wrk_medecine.MEDC_COND,
+    wrk_medecine.MEDC_CATG,
+    wrk_medecine.MANF_BRND,
 
-    --EXEC_ID en attente 
+    -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+    $current_exec_id AS EXEC_ID
 
-FROM {{ ref('wrk_medecine') }} AS wrk
+FROM {{ ref('wrk_medecine') }} AS wrk_medecine

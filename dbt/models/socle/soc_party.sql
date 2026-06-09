@@ -19,21 +19,23 @@
 ) }}
 
 SELECT
-    wrk.PART_ID,
-    wrk.SRC_ID,
-    wrk.SRC_TYPE,
+    wrk_personnel.PART_ID,
+    wrk_personnel.SRC_ID,
+    wrk_personnel.SRC_TYPE,
 
-    -- EXEC_ID a rajouter en fonction de yann
+    -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+    $current_exec_id AS EXEC_ID
 
 FROM {{ ref('wrk_party_personnel') }} AS wrk_personnel
 
 UNION ALL
 
 SELECT
-    wrk.PART_ID,
-    wrk.SRC_ID,
-    wrk.SRC_TYPE,
+    wrk_patient.PART_ID,
+    wrk_patient.SRC_ID,
+    wrk_patient.SRC_TYPE,
 
-    -- EXEC_ID a rajouter en fonction de yann
+    -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+    $current_exec_id AS EXEC_ID
 
 FROM {{ ref('wrk_party_patient') }} AS wrk_patient
