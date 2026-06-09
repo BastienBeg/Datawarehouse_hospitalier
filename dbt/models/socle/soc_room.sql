@@ -26,15 +26,14 @@ SELECT
     wrk.ROOM_DAY_RATE,
     wrk.CRTN_DT,
 
-    -- EXEC_ID : on récupère l'EXEC_ID de la ligne "ENC" (en cours) de ce modèle
-    -- C'est la ligne insérée par le pre-hook macro_debut_traitement('soc_room')
-    -- Cela relie chaque ligne SOC à son exécution dans T_SUIV_TRMT
+    -- !! [Pas réussi] => Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+    -- ~~ [Solution alternative] => Récupère l'EXEC_ID étant la dernière exécution lancée.
+    -- ~~ [Solution alternative] => Cela suppose qu'une même exécution ne tourne pas en parallèle avec lui-même
     (
+        -- Sous-requête pour cibler la ligne la plus récente.
         SELECT EXEC_ID
-        FROM TCH.PUBLIC.T_SUIV_TRMT
-        WHERE SCRPT_NAME   = '{{ this.name }}'
-          AND EXEC_STTS_CD = 'ENC'
-        ORDER BY EXEC_STRT_DTTM DESC
+        FROM TCH.PUBLIC.T_SUIV_RUN
+        ORDER BY RUN_STRT_DTTM DESC
         LIMIT 1
     ) AS EXEC_ID
 

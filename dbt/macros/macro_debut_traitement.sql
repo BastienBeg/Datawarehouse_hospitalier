@@ -1,19 +1,17 @@
 {#
-  macro_debut_traitement(script_name)
+    macro_debut_traitement(script_name)
   
-  PRE-HOOK : appelée automatiquement avant l'exécution de chaque modèle
+    PRE-HOOK : appelée automatiquement avant l'exécution de chaque modèle
 
-  Objectif :
-    - Génère un UUID v4 comme EXEC_ID (via la fonction Snowflake UUID_STRING())
-    - Insère une ligne dans TCH.PUBLIC.T_SUIV_TRMT avec statut 'ENC' (En Cours)
-    - Stocke l'EXEC_ID dans la variable dbt {{ var('current_exec_id') }}
-      pour que le modèle SQL puisse l'utiliser dans les tables SOC
+    Objectif :
+        - Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+        - Insère une ligne dans TCH.PUBLIC.T_SUIV_TRMT avec statut 'ENC' (En Cours)
 
-  Paramètres :
-    script_name (str) : nom du modèle dbt (ex: 'wrk_room', 'soc_room')
+    Paramètres :
+        script_name (str) : nom du modèle dbt (ex: 'wrk_room', 'soc_room')
 
-  Usage dans dbt_project.yml :
-    +pre-hook: "{{ macro_debut_traitement(this.name) }}"
+    Usage dans dbt_project.yml :
+        +pre-hook: "{{ macro_debut_traitement(this.name) }}"
 #}
 
 {% macro macro_debut_traitement(script_name) %}
@@ -26,7 +24,7 @@
         EXEC_STTS_CD
     )
     SELECT
-        UUID_STRING()                   AS EXEC_ID,
+        $current_exec_id                AS EXEC_ID,
         '{{ script_name }}'             AS SCRPT_NAME,
         CURRENT_TIMESTAMP()             AS EXEC_STRT_DTTM,
         'ENC'                           AS EXEC_STTS_CD

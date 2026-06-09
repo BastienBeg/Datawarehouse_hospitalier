@@ -9,8 +9,12 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+on-run-start: "{{ macro_debut_run() }}"
+on-run-end: "{{ macro_fin_run('OK') }}"
+
 models:
   nf26_smartteam:
+
     # ---------------------------------------------------------------
     # Couche WRK (travail) : tables intermédiaires recréées à chaque run
     # Matérialisation "table" = DROP + CREATE à chaque run dbt
@@ -35,4 +39,3 @@ models:
       # +schema: PUBLIC
       # Suivi de traitement : INSERT avant le modèle, UPDATE après
       +pre-hook: "{{ macro_debut_traitement(this.name) }}"
-      +post-hook: "{{ macro_fin_traitement(this.name, 'OK') }}"
