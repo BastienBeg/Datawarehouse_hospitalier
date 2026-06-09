@@ -12,12 +12,17 @@ clean-targets:
 vars:
   timezone: 'Europe/Paris'
 
-on-run-start: "{{ macro_debut_run() }}"
+on-run-start:
+  - "ALTER SESSION SET TIMEZONE = '{{ var('timezone') }}'"
+  - "{{ macro_debut_run() }}"
+
 on-run-end: "{{ macro_fin_run('OK') }}"
 
 
 models:
   nf26_smartteam:
+    +pre-hook: "ALTER SESSION SET TIMEZONE = '{{ var('timezone') }}'"
+
 
     # ---------------------------------------------------------------
     # Couche WRK (travail) : tables intermédiaires recréées à chaque run

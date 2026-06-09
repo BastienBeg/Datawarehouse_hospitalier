@@ -13,8 +13,6 @@
 #}
 
 {% macro macro_debut_run() %}
-    ALTER SESSION SET TIMEZONE = '{{ var('timezone') }}';
-
     INSERT INTO TCH.PUBLIC.T_SUIV_RUN (
         EXEC_ID,
         RUN_STRT_DTTM,
