@@ -7,6 +7,7 @@ import argparse
 from scripts.utils import SFConnector
 from scripts.install_sid import install_sid
 from scripts.ingest_data import ingest_data
+import os
 
 # Initialisation du logger
 from scripts import log_init
@@ -14,35 +15,31 @@ from scripts import log_init
 # Charge les variables environnement automatiquement
 dotenv.load_dotenv(override=True)
 
+
 def main() -> None:
     """
     Point d'entrée du programme
-    
+
     python main.py -D {data_path} -l {log_level} -S
-    
+
     Par défaut :
         - data_path = ./Inputs_Projets_NF26_AI07/Data Hospital
         - log_level = INFO
         - run_install_sid = False
     """
-    
+
     parser = argparse.ArgumentParser()
+
     parser.add_argument(
-        "-D", 
-        "--data-path", 
-        help="Chemin de la base de données. Le chemin doit être celui du dossier 'Data Hospital'.",
-        default="./Inputs_Projets_NF26_AI07/Data Hospital"
-    )
-    parser.add_argument(
-        "-l", 
-        "--log-level", 
-        help="Niveau de log. 'INFO' par défaut. Options possibles : ['DEBUG', 'INFO', 'ERROR', 'CRITICAL']", 
+        "-l",
+        "--log-level",
+        help="Niveau de log. 'INFO' par défaut. Options possibles : ['DEBUG', 'INFO', 'ERROR', 'CRITICAL']",
         default="INFO"
     )
     parser.add_argument(
-        "-S", 
+        "-S",
         "--install_sid",
-        help="Indiquer s'il faut exécuter la fonction 'install_sid'.", 
+        help="Indiquer s'il faut exécuter la fonction 'install_sid'.",
         action="store_true"
     )
 
