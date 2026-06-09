@@ -11,7 +11,7 @@
 SELECT
     
     -- Indentifiant du patient (On converti en integer)
-    CAST(ID_PATIENT AS INTEGER),
+    CAST(ID_PATIENT AS INTEGER) AS ID_PATIENT,
     
     -- Indicatif du pays (déjà VARCHAR, on trim les espaces)
     TRIM(IND_PAYS_NUM_TELP) AS CNTR_IND,

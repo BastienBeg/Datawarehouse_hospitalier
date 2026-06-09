@@ -4,7 +4,7 @@
     PRE-HOOK : appelée automatiquement avant l'exécution de chaque modèle
 
     Objectif :
-        - Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+        - Récupère l'EXEC_ID via la variable DBT 'invocation_id'
         - Insère une ligne dans TCH.PUBLIC.T_SUIV_TRMT avec statut 'ENC' (En Cours)
 
     Paramètres :
@@ -24,6 +24,7 @@
         EXEC_STTS_CD
     )
     SELECT
+        -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
         '{{invocation_id}}'             AS EXEC_ID,
         '{{ script_name }}'             AS SCRPT_NAME,
         CURRENT_TIMESTAMP()             AS EXEC_STRT_DTTM,

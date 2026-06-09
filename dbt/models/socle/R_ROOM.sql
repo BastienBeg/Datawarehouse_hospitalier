@@ -5,7 +5,7 @@
 -- Règles    :
 --   - Matérialisation INCREMENTAL : on n'insère que les nouvelles chambres
 --   - unique_key = ROOM_NUM : si la chambre existe déjà, on la met à jour (MERGE)
---   - EXEC_ID : identifiant de cette exécution, récupéré depuis T_SUIV_TRMT.
+--   - EXEC_ID : récupération via la variable DBT 'invocation_id'
 --
 -- Matérialisation (définie dans dbt_project.yml) : INCREMENTAL
 --   -> INSERT des nouvelles lignes seulement
@@ -26,7 +26,7 @@ SELECT
     wrk_room.ROOM_DAY_RATE,
     wrk_room.CRTN_DT,
 
-    -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+    -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
     '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_room') }} AS wrk_room

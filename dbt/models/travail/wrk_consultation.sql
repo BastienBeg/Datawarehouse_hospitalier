@@ -14,10 +14,10 @@ SELECT
     CAST(ID_CONSULT AS INTEGER) AS CONS_ID,
     
     -- Identifiant du patient (conversion en int)
-    CAST(ID_PATIENT AS INTEGER),
+    CAST(ID_PATIENT AS INTEGER) AS ID_PATIENT,
     
     -- Identifiant du personnel (conversion en int)
-    CAST(ID_PERSONNEL AS INTEGER),
+    CAST(ID_PERSONNEL AS INTEGER) AS ID_PERSONNEL,
 
     -- Date heure de début de la consultation (On converti en timestamp)
     CAST(TS_DEBUT_CONSULT AS TIMESTAMP) AS CONS_STRT_DTTM,

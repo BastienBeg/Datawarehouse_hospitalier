@@ -9,7 +9,7 @@
         - Change EXEC_STTS_CD de 'ENC' vers 'OK' (succès) ou 'KO' (erreur)
 
     Pour identifier la bonne ligne à mettre à jour :
-        - On cible la ligne avec la variable de session "current_exec_id" de Snowflake et SCRPT_NAME = script_name
+        - On cible la ligne avec l'EXEC_ID via la variable DBT 'invocation_id' de Snowflake et SCRPT_NAME = script_name
 
     Paramètres :
         script_name (str) : nom du modèle dbt (ex: 'wrk_room', 'soc_room')
@@ -29,6 +29,7 @@
         EXEC_END_DTTM   = CURRENT_TIMESTAMP(),
         EXEC_STTS_CD    = '{{ statut }}'
     WHERE
+        -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
         EXEC_ID         = '{{invocation_id}}'
         AND SCRPT_NAME  = '{{ script_name }}'
     ;

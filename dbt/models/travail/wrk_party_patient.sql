@@ -4,7 +4,7 @@
 -- Cible     : WRK.PUBLIC.wrk_party_patient (table recréée à chaque run)
 -- Règles    :
 --   - Tous les champs VARCHAR sont castés vers leur type cible (INTEGER, DATE...)
---   - 
+--
 --
 -- Matérialisation (définie dans dbt_project.yml) : TABLE
 --   -> Cette table est supprimée et recrée à chaque dbt run
@@ -12,13 +12,13 @@
 
 SELECT
     --PK: PART_ID integer
-    MD5_NUMBER_LOWER64(concat(coalesce(ID_PATIENT, 'this_used_to_be_null'), "Patient"))) AS PART_ID,
+    MD5_NUMBER_LOWER64(concat(coalesce(ID_PATIENT, 'this_used_to_be_null'), 'Patient')) AS PART_ID,
 
     --FK: SRC_ID integer
     CAST(ID_PATIENT AS INTEGER) AS SRC_ID,
 
-    --SRC_TYPE varchar(50)
-    'Patient' AS SRC_TYPE,
+    --SRC_TYP varchar(50)
+    'Patient' AS SRC_TYP,
 
 FROM {{ source('stg', 'PATIENT') }}
 

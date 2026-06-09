@@ -9,7 +9,7 @@
         - Change RUN_STTS_CD de 'ENC' vers 'OK' (succès) ou 'KO' (erreur)
 
     Pour identifier la bonne ligne à mettre à jour :
-        - On cible la ligne avec la variable de session "current_exec_id" de Snowflake
+        - On cible la ligne avec l'EXEC_ID via la variable DBT 'invocation_id'
 
     Paramètres :
         statut      (str) : 'OK' si succès, 'KO' si erreur
@@ -28,6 +28,7 @@
         RUN_END_DTTM  = CURRENT_TIMESTAMP(),
         RUN_STTS_CD   = '{{ statut }}'
     WHERE
+        -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
         EXEC_ID = '{{invocation_id}}'
     ;
 

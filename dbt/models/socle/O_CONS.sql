@@ -5,7 +5,7 @@
 -- Règles    :
 --   - Matérialisation INCREMENTAL : on n'insère que les nouvelles parties
 --   - unique_key = PART_ID et STRT_VALD_DTTM : si le téléphone existe déjà, on le met à jour (MERGE)
---   - EXEC_ID : identifiant de cette exécution, récupéré depuis T_SUIV_TRMT.
+--   - EXEC_ID : récupération via la variable DBT 'invocation_id'
 --
 -- Matérialisation (définie dans dbt_project.yml) : INCREMENTAL
 --   -> INSERT des nouvelles lignes seulement
@@ -32,7 +32,7 @@ SELECT
     wrk_consultation.TRET_ID,
     wrk_consultation.HOSP_IND,
 
-    -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+    -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
     '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_consultation') }} AS wrk_consultation
@@ -41,6 +41,6 @@ JOIN SOC.PUBLIC.R_PART AS soc_patient
     ON soc_patient.SRC_ID = wrk_consultation.ID_PATIENT AND soc_patient.SRC_TYP = 'Patient'
 
 JOIN SOC.PUBLIC.R_PART AS soc_staff
-    ON soc_staff.SRC_ID = wrk_consultation.ID_PERSONNEL  AND soc_staff.SRC_TYP NOT IN ('Patient')
+    ON soc_staff.SRC_ID = wrk_consultation.ID_PERSONNEL AND soc_staff.SRC_TYP != 'Patient'
 
-WHERE soc_staff.PART_ID NOT NULL AND soc_patient.PART_ID NOT NULL
+WHERE soc_staff.PART_ID IS NOT NULL AND soc_patient.PART_ID IS NOT NULL

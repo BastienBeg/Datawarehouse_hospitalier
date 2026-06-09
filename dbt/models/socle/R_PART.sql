@@ -6,7 +6,7 @@
 -- Règles    :
 --   - Matérialisation INCREMENTAL : on n'insère que les nouvelles parties
 --   - unique_key = PART_ID : si la partie existe déjà, on la met à jour (MERGE)
---   - EXEC_ID : identifiant de cette exécution, récupéré depuis T_SUIV_TRMT.
+--   - EXEC_ID : récupération via la variable DBT 'invocation_id'
 --
 -- Matérialisation (définie dans dbt_project.yml) : INCREMENTAL
 --   -> INSERT des nouvelles lignes seulement
@@ -21,10 +21,10 @@
 SELECT
     wrk_personnel.PART_ID,
     wrk_personnel.SRC_ID,
-    wrk_personnel.SRC_TYPE,
+    wrk_personnel.SRC_TYP,
 
-    -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
-    $current_exec_id AS EXEC_ID
+    -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
+    '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_party_personnel') }} AS wrk_personnel
 
@@ -33,7 +33,7 @@ UNION ALL
 SELECT
     wrk_patient.PART_ID,
     wrk_patient.SRC_ID,
-    wrk_patient.SRC_TYPE,
+    wrk_patient.SRC_TYP,
 
     -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
     '{{invocation_id}}' AS EXEC_ID

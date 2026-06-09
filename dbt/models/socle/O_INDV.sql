@@ -6,7 +6,7 @@
 -- Règles    :
 --   - Matérialisation INCREMENTAL : on n'insère que les nouvelles parties
 --   - unique_key = PART_ID : si la partie existe déjà, on la met à jour (MERGE)
---   - EXEC_ID : identifiant de cette exécution, récupéré depuis T_SUIV_TRMT.
+--   - EXEC_ID : récupération via la variable DBT 'invocation_id'
 --
 -- Matérialisation (définie dans dbt_project.yml) : INCREMENTAL
 --   -> INSERT des nouvelles lignes seulement
@@ -19,11 +19,16 @@
 ) }}
 
 SELECT
+    soc_personnel.PART_ID,
     wrk_personnel.INDV_NAME,
     wrk_personnel.INDV_FIRS_NAME,
     wrk_personnel.INDV_STTS_CD,
     wrk_personnel.CRTN_DTTM,
     wrk_personnel.UPDT_DTTM,
+    NULL AS BIRT_DT,
+    NULL AS BIRT_CITY,
+    NULL AS BIRT_CNTR,
+    NULL AS SOCL_NUM,
 
     -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
     '{{invocation_id}}' AS EXEC_ID
@@ -31,14 +36,14 @@ SELECT
 FROM {{ ref('wrk_individual_personnel') }} AS wrk_personnel
 
 JOIN SOC.PUBLIC.R_PART AS soc_personnel
-    ON SRC_ID = wrk_personnel.ID_PERSONNEL_TMP AND SRC_TYP = FONCTION_PERSONNEL_TMP
+    ON soc_personnel.SRC_ID = wrk_personnel.ID_PERSONNEL_TMP AND soc_personnel.SRC_TYP = wrk_personnel.FONCTION_PERSONNEL_TMP
 
-WHERE PART_ID IS NOT NULL
+WHERE soc_personnel.PART_ID IS NOT NULL
 
-
-UNION ALL
+UNION
 
 SELECT
+    soc_patient.PART_ID,
     wrk_patient.INDV_NAME,
     wrk_patient.INDV_FIRS_NAME,
     wrk_patient.INDV_STTS_CD,
@@ -49,12 +54,12 @@ SELECT
     wrk_patient.BIRT_CNTR,
     wrk_patient.SOCL_NUM,
 
-    -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
+    -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
     '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_individual_patient') }} AS wrk_patient
 
 JOIN SOC.PUBLIC.R_PART AS soc_patient
-    ON SRC_ID = wrk_patient.ID_PATIENT_TMP AND SRC_TYP = 'Patient'
+    ON soc_patient.SRC_ID = wrk_patient.ID_PATIENT_TMP AND soc_patient.SRC_TYP = 'Patient'
 
-WHERE PART_ID IS NOT NULL
+WHERE soc_patient.PART_ID IS NOT NULL
