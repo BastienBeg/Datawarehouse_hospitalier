@@ -29,7 +29,7 @@
         EXEC_END_DTTM   = CURRENT_TIMESTAMP(),
         EXEC_STTS_CD    = '{{ statut }}'
     WHERE
-        EXEC_ID         = $current_exec_id
+        EXEC_ID         = '{{invocation_id}}'
         AND SCRPT_NAME  = '{{ script_name }}'
     ;
 

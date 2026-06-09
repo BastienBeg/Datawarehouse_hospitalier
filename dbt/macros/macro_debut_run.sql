@@ -14,7 +14,6 @@
 
 {% macro macro_debut_run() %}
 
-    SET current_exec_id = (SELECT UUID_STRING());
 
     INSERT INTO TCH.PUBLIC.T_SUIV_RUN (
         EXEC_ID,
@@ -22,7 +21,7 @@
         RUN_STTS_CD
     )
     SELECT
-        $current_exec_id    AS EXEC_ID,
+        '{{invocation_id}}' AS EXEC_ID,
         CURRENT_TIMESTAMP() AS RUN_STRT_DTTM,
         'ENC'               AS RUN_STTS_CD
     ;

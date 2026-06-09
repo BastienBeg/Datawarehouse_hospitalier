@@ -28,7 +28,7 @@
         RUN_END_DTTM  = CURRENT_TIMESTAMP(),
         RUN_STTS_CD   = '{{ statut }}'
     WHERE
-        EXEC_ID = $current_exec_id
+        EXEC_ID = '{{invocation_id}}'
     ;
 
 {% endmacro %}

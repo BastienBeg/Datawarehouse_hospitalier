@@ -26,6 +26,6 @@ SELECT
     wrk_medecine.MANF_BRND,
 
     -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
-    $current_exec_id AS EXEC_ID
+    '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_medecine') }} AS wrk_medecine

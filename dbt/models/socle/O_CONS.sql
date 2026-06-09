@@ -33,7 +33,7 @@ SELECT
     wrk_consultation.HOSP_IND,
 
     -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
-    $current_exec_id AS EXEC_ID
+    '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_consultation') }} AS wrk_consultation
 

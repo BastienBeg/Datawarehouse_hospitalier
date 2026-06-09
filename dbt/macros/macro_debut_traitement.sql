@@ -24,7 +24,7 @@
         EXEC_STTS_CD
     )
     SELECT
-        $current_exec_id                AS EXEC_ID,
+        '{{invocation_id}}'             AS EXEC_ID,
         '{{ script_name }}'             AS SCRPT_NAME,
         CURRENT_TIMESTAMP()             AS EXEC_STRT_DTTM,
         'ENC'                           AS EXEC_STTS_CD
