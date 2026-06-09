@@ -26,14 +26,14 @@ SELECT
     wrk_personnel.UPDT_DTTM,
 
     -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
-    $current_exec_id AS EXEC_ID
+    '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_individual_personnel') }} AS wrk_personnel
 
 JOIN SOC.PUBLIC.R_PART AS soc_personnel
     ON SRC_ID = wrk_personnel.ID_PERSONNEL_TMP AND SRC_TYP = FONCTION_PERSONNEL_TMP
 
-WHERE PART_ID NOT NULL
+WHERE PART_ID IS NOT NULL
 
 
 UNION ALL
@@ -50,11 +50,11 @@ SELECT
     wrk_patient.SOCL_NUM,
 
     -- Récupère l'EXEC_ID (via la variable de session 'current_exec_id')
-    $current_exec_id AS EXEC_ID
+    '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_individual_patient') }} AS wrk_patient
 
 JOIN SOC.PUBLIC.R_PART AS soc_patient
     ON SRC_ID = wrk_patient.ID_PATIENT_TMP AND SRC_TYP = 'Patient'
 
-WHERE PART_ID NOT NULL
+WHERE PART_ID IS NOT NULL

@@ -12,13 +12,13 @@
 
 SELECT
     --PK: PART_ID integer
-    MD5_NUMBER_LOWER64(concat(coalesce(ID_PATIENT, 'this_used_to_be_null'), coalesce("Patient", 'this_used_to_be_null'))) AS PART_ID,
+    MD5_NUMBER_LOWER64(concat(coalesce(ID_PATIENT, 'this_used_to_be_null'), "Patient"))) AS PART_ID,
 
     --FK: SRC_ID integer
     CAST(ID_PATIENT AS INTEGER) AS SRC_ID,
 
     --SRC_TYPE varchar(50)
-    CAST('Patient' AS VARCHAR(50)) AS SRC_TYPE,
+    'Patient' AS SRC_TYPE,
 
 FROM {{ source('stg', 'PATIENT') }}
 

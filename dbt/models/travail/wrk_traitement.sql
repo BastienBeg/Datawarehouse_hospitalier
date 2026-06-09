@@ -11,13 +11,13 @@
 SELECT
 
     -- Code du médicament (déjà VARCHAR, on trim les espaces)
-    TRIM(CD_MEDICAMENT),
+    TRIM(CD_MEDICAMENT) AS CD_MEDICAMENT,
     
     -- Catégorie de médicament (déjà VARCHAR, on trim les espaces)
-    TRIM(CATG_MEDICAMENT),
+    TRIM(CATG_MEDICAMENT) AS CATG_MEDICAMENT,
     
     -- Marque du fabricant du médicament (déjà VARCHAR, on trim les espaces)
-    TRIM(MARQUE_FABRI),
+    TRIM(MARQUE_FABRI) AS MARQUE_FABRI,
 
     -- Identifiant du traitement (conversion en int)
     CAST(ID_TRAITEMENT AS INTEGER) AS TRET_ID,
