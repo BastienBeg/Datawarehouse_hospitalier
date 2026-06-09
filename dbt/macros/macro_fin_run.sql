@@ -52,9 +52,9 @@
         -- 3. On rassemble toutes les lignes avec des UNION ALL
         {% set bulk_data = lines | join('\n UNION ALL \n') %}
 
-        {% if lines | length > 0 %}
-          {{ exceptions.raise_compiler_error("Invalid `number`. Got: " ~ number) }}
-        {% endif%}
+        {% if not lines %}
+          {{ exceptions.raise_compiler_error("Aucun modèle à updater dans TCH.PUBLIC.T_SUIV_TRMT.") }}
+        {% endif %}
 
         -- 4. ON ENVOIE UNE SEULE REQUÊTE DE MISE À JOUR GLOBAL (BULK UPDATE)
         {% set query_bulk_update_trmt %}
@@ -69,8 +69,6 @@
                 T.EXEC_END_DTTM     = DATEADD(second, SOURCE.DURATION, T.EXEC_STRT_DTTM),
                 T.EXEC_STTS_CD      = SOURCE.F_STATUS;
         {% endset %}
-
-        {% endif %}
 
         {% do run_query(query_bulk_update_trmt) %}
 
