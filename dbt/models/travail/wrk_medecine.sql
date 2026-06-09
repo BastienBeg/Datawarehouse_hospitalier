@@ -32,9 +32,6 @@ SELECT
 FROM {{ source('stg', 'MEDICAMENT') }}
 
 WHERE
-    -- On élimine les lignes sans numéro de chambre (PK manquante)
-    MEDC_ID IS NOT NULL
-    AND TRIM(MEDC_ID) != ''
     -- Toutes les colonnes sont obligatoires:
     -- on élimine les lignes où CD_MEDICAMENT, NOM_MEDICAMENT, CONDIT_MEDICAMENT, CATG_MEDICAMENT ou MARQUE_FABRI sont nulles/vides
     AND CD_MEDICAMENT IS NOT NULL
