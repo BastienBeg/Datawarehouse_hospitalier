@@ -42,36 +42,31 @@ def main() -> None:
         help="Indiquer s'il faut exécuter la fonction 'install_sid'.",
         action="store_true"
     )
+
     args = parser.parse_args()
+    
+    data_path = Path(args.data_path)
 
-    connector = SFConnector()
-    if args.install_sid:
-        logger.info("Exécution de install_sid.py")
-        install_sid(connector)
-    else:
-        logger.info("La fonction install_sid.py n'a pas été exécutée")
+    with SFConnector() as connector:
+        if args.install_sid:
+            logger.info("Exécution de install_sid.py")
+            install_sid(connector)
+        else:
+            logger.info("La fonction install_sid.py n'a pas été exécutée")
+        
+        try:
+            day_folders = [f.name for f in data_path.iterdir() if f.is_dir()]
+            if not day_folders:
+                logger.error("Aucun dossier quotidien trouvé dans %s", data_path)
+                raise FileNotFoundError(f"Aucun dossier quotidien trouvé dans {data_path}.")
 
-    data_path: Path = Path(os.getenv(
-        "INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
-    try:
-        day_folders = [
-            f.name for f in data_path.iterdir() if f.is_dir()]
-        if not day_folders:
-            logger.error(
-                "Aucun dossier quotidien trouvé dans %s", data_path)
-            raise FileNotFoundError(
-                f"Aucun dossier quotidien trouvé dans {data_path}.")
-
-        # Ingestion du premier jour
-        ingest_data(connector, data_path.joinpath(day_folders[0]))
-
-    except Exception as exc:
-        logger.exception(
-            "Erreur lors de l'ingestion des données : {error}", error=exc)
-        raise
-
-    connector.close()
-
+            # Ingestion du premier jour
+            ingest_data(connector, data_path.joinpath(day_folders[0]))
+            
+        except Exception as exc:
+            logger.exception("Erreur lors de l'ingestion des données : {error}", error=exc)
+            raise
+        
 
 if __name__ == "__main__":
     main()
