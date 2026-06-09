@@ -7,6 +7,7 @@ import argparse
 from scripts.utils import SFConnector
 from scripts.install_sid import install_sid
 from scripts.ingest_data import ingest_data
+import os
 
 # Initialisation du logger
 from scripts import log_init
@@ -28,12 +29,7 @@ def main() -> None:
     """
 
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "-D",
-        "--data-path",
-        help="Chemin de la base de données. Le chemin doit être celui du dossier 'Data Hospital'.",
-        default="./Inputs_Projets_NF26_AI07/Data Hospital"
-    )
+
     parser.add_argument(
         "-l",
         "--log-level",
@@ -55,7 +51,8 @@ def main() -> None:
     else:
         logger.info("La fonction install_sid.py n'a pas été exécutée")
 
-    data_path = Path(args.data_path)
+    data_path: Path = Path(os.getenv(
+        "INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
     try:
         day_folders = [
             f.name for f in data_path.iterdir() if f.is_dir()]
@@ -66,7 +63,7 @@ def main() -> None:
                 f"Aucun dossier quotidien trouvé dans {data_path}.")
 
         # Ingestion du premier jour
-        ingest_data(data_path.joinpath(day_folders[0]))
+        ingest_data(connector, data_path.joinpath(day_folders[0]))
 
     except Exception as exc:
         logger.exception(
