@@ -16,11 +16,14 @@ on-run-start:
   - "ALTER SESSION SET TIMEZONE = '{{ var('timezone') }}'"
   - "{{ macro_debut_run() }}"
 
-on-run-end: "{{ macro_fin_run(results) }}"
+on-run-end: 
+  - "ALTER SESSION SET TIMEZONE = '{{ var('timezone') }}'"
+  - "{{ macro_fin_run(results) }}"
 
 
 models:
   nf26_smartteam:
+    # Comme dbt lance plusieurs sessions en parallèle, il faut changer la timezone pour toutes les sessions donc on met cette requête en pre-hook de tous les modèles
     +pre-hook: "ALTER SESSION SET TIMEZONE = '{{ var('timezone') }}'"
 
 
