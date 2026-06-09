@@ -2,6 +2,7 @@ import dotenv
 from loguru import logger
 from pathlib import Path
 import argparse
+import os
 
 from scripts.utils import SFConnector
 from scripts.install_sid import install_sid
@@ -18,22 +19,18 @@ def main() -> None:
     """
     Point d'entrée du programme
 
-    python main.py -D {data_path} -l {log_level} -S
+    python main.py -l {log_level} -S
 
     Par défaut :
         - data_path = ./Inputs_Projets_NF26_AI07/Data Hospital
         - log_level = INFO
         - run_install_sid = False
+        
+    Le data_path est maintenant géré par la variable d'environnement INPUTS_DIR
     """
 
     parser = argparse.ArgumentParser()
 
-    parser.add_argument(
-        "-D",
-        "--data-path",
-        help="Chemin de la base de données. Le chemin doit être celui du dossier 'Data Hospital'.",
-        default="./Inputs_Projets_NF26_AI07/Data Hospital"
-    )
     parser.add_argument(
         "-l",
         "--log-level",
@@ -49,7 +46,7 @@ def main() -> None:
 
     args = parser.parse_args()
     
-    data_path = Path(args.data_path)
+    data_path = Path(os.getenv("INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
 
     with SFConnector() as connector:
         if args.install_sid:
@@ -64,8 +61,9 @@ def main() -> None:
                 logger.error("Aucun dossier quotidien trouvé dans %s", data_path)
                 raise FileNotFoundError(f"Aucun dossier quotidien trouvé dans {data_path}.")
 
-            # Ingestion du premier jour
-            ingest_data(connector, data_path.joinpath(day_folders[0]))
+            # Ingestion
+            for folder in day_folders:
+                ingest_data(connector, data_path.joinpath(folder))
             
         except Exception as exc:
             logger.exception("Erreur lors de l'ingestion des données : {error}", error=exc)

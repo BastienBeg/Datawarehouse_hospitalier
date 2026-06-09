@@ -111,7 +111,7 @@ class R_MEDC {
 
 class T_SUIV_TRMT {
 ""**PK EXEC_ID        char[36]**""
-""   SCRPT_NAME     varchar[250] not null""
+""**PK SCRPT_NAME     varchar[250] not null**""
 ""   EXEC_STRT_DTTM timestamp[0] not null""
 ""   EXEC_END_DTTM  timestamp[0]""
 ""   EXEC_STTS_CD   varchar[10]  not null""
@@ -144,16 +144,7 @@ T_SUIV_TRMT -- O_ADDR
 T_SUIV_TRMT -- O_CONS
 T_SUIV_TRMT -- O_HOSP
 T_SUIV_TRMT -- R_MEDC
-
-T_SUIV_RUN -- R_ROOM
-T_SUIV_RUN -- O_TRET
-T_SUIV_RUN -- O_INDV
-T_SUIV_RUN -- O_STFF
-T_SUIV_RUN -- O_TELP
-T_SUIV_RUN -- O_ADDR
-T_SUIV_RUN -- O_CONS
-T_SUIV_RUN -- O_HOSP
-T_SUIV_RUN -- R_MEDC
+T_SUIV_TRMT -- T_SUIV_RUN
 
 
 O_STFF -- R_PART

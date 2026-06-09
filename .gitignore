@@ -9,5 +9,7 @@ __MACOSX
 .gitconfig
 /logs/*
 !/logs/.gitkeep
-data/
+data
 /".
+airflow.db*
+simple_auth_manager_passwords.json.generated
