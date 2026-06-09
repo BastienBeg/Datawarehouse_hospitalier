@@ -199,8 +199,3 @@ class SFConnector:
                 "Erreur lors de la fermeture de la connexion Snowflake : {error}",
                 error=e,
             )
-
-    def __del__(self):
-        self.cursor.close()
-        self.connection.close()
-        logger.info(f"Connexion Snowflake fermée.")
