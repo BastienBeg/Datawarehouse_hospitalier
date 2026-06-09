@@ -1,4 +1,4 @@
-name: dbt
+name: nf26_smartteam
 
 profile: default
 
@@ -9,16 +9,30 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
-seeds:
-  # Builds seeds into '<your_schema_name>_raw'
-  dbt:
-    +schema: raw
-
 models:
-  dbt:
-    +static_analysis: strict
-    # Materialize staging models as views, and marts as tables
-    staging:
-      +materialized: view
-    marts:
+  nf26_smartteam:
+    # ---------------------------------------------------------------
+    # Couche WRK (travail) : tables intermédiaires recréées à chaque run
+    # Matérialisation "table" = DROP + CREATE à chaque run dbt
+    # Écrites dans la base WRK, schéma PUBLIC
+    # ---------------------------------------------------------------
+    travail:
       +materialized: table
+      +database: WRK
+      # +schema: PUBLIC
+      # Suivi de traitement : INSERT avant le modèle, UPDATE après
+      +pre-hook: "{{ macro_debut_traitement(this.name) }}"
+      +post-hook: "{{ macro_fin_traitement(this.name, 'OK') }}"
+
+    # ---------------------------------------------------------------
+    # Couche SOC (socle) : tables historisées, jamais recréées
+    # Matérialisation "incremental" = INSERT uniquement les nouvelles lignes
+    # Écrites dans la base SOC, schéma PUBLIC
+    # ---------------------------------------------------------------
+    socle:
+      +materialized: incremental
+      +database: SOC
+      # +schema: PUBLIC
+      # Suivi de traitement : INSERT avant le modèle, UPDATE après
+      +pre-hook: "{{ macro_debut_traitement(this.name) }}"
+      +post-hook: "{{ macro_fin_traitement(this.name, 'OK') }}"

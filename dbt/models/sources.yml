@@ -1,0 +1,102 @@
+version: 2
+
+sources:
+  - name: stg
+    description: "Couche Staging (STG) : données brutes ingérées depuis les fichiers sources"
+    database: STG
+    schema: PUBLIC
+    tables:
+      - name: CHAMBRE
+        description: "Fichier CHAMBRE_YYYYMMDD.txt : Full load (remplacement complet)"
+        columns:
+          - name: NO_CHAMBRE
+          - name: NOM_CHAMBRE
+          - name: NO_ETAGE
+          - name: NOM_BATIMENT
+          - name: TYPE_CHAMBRE
+          - name: PRIX_JOUR
+          - name: DT_CREATION
+
+      - name: MEDICAMENT
+        description: "Fichier MEDICAMENT_YYYYMMDD.txt : Full load"
+        columns:
+          - name: CD_MEDICAMENT
+          - name: NOM_MEDICAMENT
+          - name: CONDIT_MEDICAMENT
+          - name: CATG_MEDICAMENT
+          - name: MARQUE_FABRI
+
+      - name: PERSONNEL
+        description: "Fichier PERSONNEL_YYYYMMDD.txt : Full load"
+        columns:
+          - name: ID_PERSONNEL
+          - name: NOM_PERSONNEL
+          - name: PRENOM_PERSONNEL
+          - name: FONCTION_PERSONNEL
+          - name: TS_DEBUT_ACTIVITE
+          - name: TS_FIN_ACTIVITE
+          - name: RAISON_FIN_ACTIVITE
+          - name: TS_CREATION_PERSONNEL
+          - name: TS_MAJ_PERSONNEL
+          - name: CD_STATUT_PERSONNEL
+
+      - name: PATIENT
+        description: "Fichier PATIENT_YYYYMMDD.txt : Delta (nouvelles lignes seulement)"
+        columns:
+          - name: ID_PATIENT
+          - name: NOM_PATIENT
+          - name: PRENOM_PATIENT
+          - name: DT_NAISS
+          - name: VILLE_NAISS
+          - name: PAYS_NAISS
+          - name: NUM_SECU
+          - name: IND_PAYS_NUM_TELP
+          - name: NUM_TELEPHONE
+          - name: NUM_VOIE
+          - name: DSC_VOIE
+          - name: CMPL_VOIE
+          - name: CD_POSTAL
+          - name: VILLE
+          - name: PAYS
+          - name: TS_CREATION_PATIENT
+          - name: TS_MAJ_PATIENT
+
+      - name: CONSULTATION
+        description: "Fichier CONSULTATION_YYYYMMDD.txt : Delta"
+        columns:
+          - name: ID_CONSULT
+          - name: ID_PERSONNEL
+          - name: ID_PATIENT
+          - name: TS_DEBUT_CONSULT
+          - name: TS_FIN_CONSULT
+          - name: POIDS_PATIENT
+          - name: TEMP_PATIENT
+          - name: UNIT_TEMP
+          - name: TENSION_PATIENT
+          - name: DSC_PATHO
+          - name: INDIC_DIABETE
+          - name: ID_TRAITEMENT
+          - name: INDIC_HOSPI
+
+      - name: HOSPITALISATION
+        description: "Fichier HOSPITALISATION_YYYYMMDD.txt : Delta"
+        columns:
+          - name: ID_HOSPI
+          - name: ID_CONSULT_HOSPI
+          - name: NO_CHAMBRE_HOSPI
+          - name: TS_DEBUT_HOSPI
+          - name: TS_FIN_HOSPI
+          - name: COUT_HOSPI
+          - name: ID_PERSONNEL_RESP
+
+      - name: TRAITEMENT
+        description: "Fichier TRAITEMENT_YYYYMMDD.txt — Delta"
+        columns:
+          - name: ID_TRAITEMENT
+          - name: CD_MEDICAMENT
+          - name: CATG_MEDICAMENT
+          - name: MARQUE_FABRI
+          - name: QTE_MEDICAMENT
+          - name: DSC_POSOLOGIE
+          - name: ID_CONSULT
+          - name: TS_CREATION_TRAITEMENT
