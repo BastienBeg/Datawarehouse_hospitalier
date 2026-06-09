@@ -1,6 +1,12 @@
 # Import d'Airflow
 from airflow.sdk import DAG, task
 from airflow.providers.standard.operators.bash import BashOperator
+from datetime import datetime
+
+# pour utiliser Airflow > une commande par console
+# airflow dag-processor
+# airflow scheduler
+# airflow api-server
 
 with DAG(dag_id="main", start_date=datetime.today(), schedule="0 0 * * *") as dag:
     hello = BashOperator(task_id="hello", bash_command="echo hello")
