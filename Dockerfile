@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # On désactive les exemples par défaut d'Airflow pour avoir une interface propre
 ENV AIRFLOW_HOME=/workspaces/nf26_smartteam
 ENV AIRFLOW__CORE__LOAD_EXAMPLES=False
+ENV PYTHONPATH=/workspaces/nf26_smartteam
 
 # Installation d'Apache Airflow
 # Bonne pratique : utiliser un fichier de "contraintes" pour éviter les conflits de dépendances
