@@ -1,4 +1,4 @@
--- O_STAFF.sql — Couche SOC : Historisation vers SOC.PUBLIC.O_STFF
+-- O_STFF.sql — Couche SOC : Historisation vers SOC.PUBLIC.O_STFF
 --
 -- Source    : WRK.PUBLIC.wrk_staff (modèle dbt de la couche travail)
 -- Cible     : SOC.PUBLIC.O_STFF (table jamais recréée, historisée)
