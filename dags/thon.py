@@ -8,7 +8,7 @@ from datetime import datetime
 # airflow scheduler
 # airflow api-server
 
-with DAG(dag_id="main", start_date=datetime.today(), schedule="0 0 * * *") as dag:
+with DAG(dag_id="main", start_date=datetime(2026, 6, 8), schedule="0 0 * * *") as dag:
     hello = BashOperator(task_id="hello", bash_command="echo hello")
 
     @task()
