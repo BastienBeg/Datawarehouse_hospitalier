@@ -1,13 +1,11 @@
 import dotenv
 from loguru import logger
-from datetime import datetime
 from pathlib import Path
 import argparse
 
 from scripts.utils import SFConnector
 from scripts.install_sid import install_sid
 from scripts.ingest_data import ingest_data
-import os
 
 # Initialisation du logger
 from scripts import log_init
@@ -30,6 +28,12 @@ def main() -> None:
 
     parser = argparse.ArgumentParser()
 
+    parser.add_argument(
+        "-D",
+        "--data-path",
+        help="Chemin de la base de données. Le chemin doit être celui du dossier 'Data Hospital'.",
+        default="./Inputs_Projets_NF26_AI07/Data Hospital"
+    )
     parser.add_argument(
         "-l",
         "--log-level",
