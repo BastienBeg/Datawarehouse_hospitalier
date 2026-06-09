@@ -16,7 +16,7 @@ on-run-start:
   - "ALTER SESSION SET TIMEZONE = '{{ var('timezone') }}'"
   - "{{ macro_debut_run() }}"
 
-on-run-end: "{{ macro_fin_run('OK') }}"
+on-run-end: "{{ macro_fin_run(results) }}"
 
 
 models:
