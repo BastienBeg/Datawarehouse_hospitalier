@@ -1,0 +1,48 @@
+-- wrk_individual_personnel.sql : Couche WRK : Nettoyage et typage depuis STG.PUBLIC.PERSONNEL
+--
+-- Source    : STG.PUBLIC.PERSONNEL (VARCHAR pour toutes les colonnes)
+-- Cible     : WRK.PUBLIC.wrk_individual_personnel (table recréée à chaque run)
+-- Règles    :
+--   - Tous les champs VARCHAR sont castés vers leur type cible (INTEGER, DATE...)
+--   - 
+--
+-- Matérialisation (définie dans dbt_project.yml) : TABLE
+--   -> Cette table est supprimée et recrée à chaque dbt run
+
+SELECT
+    -- INDV_NAME varchar(100)
+    CAST(NOM_PERSONNEL AS VARCHAR(100)) AS INDV_NAME,
+
+    -- INDV_FIRS_NAME varchar(100)
+    CAST(PRENOM_PERSONNEL AS VARCHAR(100)) AS INDV_FIRS_NAME,
+
+    -- INDV_STTS_CD varchar(100)
+    CAST(CD_STATUT_PERSONNEL AS VARCHAR(100)) AS INDV_STTS_CD,
+
+    -- CRTN_DTTM TIMESTAMP
+    CAST(TS_CREATION_PERSONNEL AS TIMESTAMP) AS CRTN_DTTM,
+
+    -- UPDT_DTTM TIMESTAMP
+    CAST(TS_MAJ_PERSONNEL AS TIMESTAMP) AS UPDT_DTTM,
+
+    -- variable temporaire de ID_PERSONNEL
+    CAST(ID_PERSONNEL AS INTEGER) AS ID_PERSONNEL_TMP
+    CAST(FONCTION_PERSONNEL AS VARCHAR(50)) AS FONCTION_PERSONNEL_TMP
+
+FROM {{ source('stg', 'PERSONNEL') }}
+
+WHERE
+    AND NOM_PERSONNEL IS NOT NULL
+    AND TRIM(NOM_PERSONNEL) != ''
+    AND PRENOM_PERSONNEL IS NOT NULL
+    AND TRIM(PRENOM_PERSONNEL) != ''
+    AND CD_STATUT_PERSONNEL IS NOT NULL
+    AND TRIM(CD_STATUT_PERSONNEL) != ''
+    AND TS_CREATION_PERSONNEL IS NOT NULL
+    AND TRIM(TS_CREATION_PERSONNEL) != ''
+    AND TS_MAJ_PERSONNEL IS NOT NULL
+    AND TRIM(TS_MAJ_PERSONNEL) != ''
+    AND ID_PERSONNEL IS NOT NULL
+    AND TRIM(ID_PERSONNEL) != ''
+    AND FONCTION_PERSONNEL IS NOT NULL
+    AND TRIM(FONCTION_PERSONNEL) != ''
