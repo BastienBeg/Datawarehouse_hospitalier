@@ -8,6 +8,27 @@ class SFConnector:
         self.connection = self.get_snowflake_conn()
         self.cursor = self.connection.cursor()
         return
+    
+    def __enter__(self):
+        return self
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Garantit la fermeture des ressources même si une erreur survient."""
+        try:
+            self.close()
+        except Exception as close_error:
+            # On loggue l'échec du close en WARNING ou ERROR
+            logger.error(
+                "Impossible de fermer proprement les ressources Snowflake dans __exit__ : {err}", 
+                err=close_error
+            )
+            # Si le bloc 'with' avait déjà planté, on ne lève PAS l'erreur du close()
+            # pour laisser l'erreur d'origine remonter à la surface.
+            if exc_type is None:
+                raise close_error
+
+        # Retourner False permet de propager l'erreur d'origine du bloc 'with' (si elle existe)
+        return False
 
     def get_snowflake_conn(self) -> None:
         """

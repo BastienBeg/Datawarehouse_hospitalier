@@ -45,32 +45,31 @@ def main() -> None:
         help="Indiquer s'il faut exécuter la fonction 'install_sid'.", 
         action="store_true"
     )
+
     args = parser.parse_args()
     
-    connector = SFConnector()
-    if args.install_sid:
-        logger.info("Exécution de install_sid.py")
-        install_sid(connector)
-    else:
-        logger.info("La fonction install_sid.py n'a pas été exécutée")
-        
-        
     data_path = Path(args.data_path)
-    try:
-        day_folders = [f.name for f in data_path.iterdir() if f.is_dir()]
-        if not day_folders:
-            logger.error("Aucun dossier quotidien trouvé dans %s", data_path)
-            raise FileNotFoundError(f"Aucun dossier quotidien trouvé dans {data_path}.")
 
-        # Ingestion du premier jour
-        ingest_data(data_path.joinpath(day_folders[0]))
+    with SFConnector() as connector:
+        if args.install_sid:
+            logger.info("Exécution de install_sid.py")
+            install_sid(connector)
+        else:
+            logger.info("La fonction install_sid.py n'a pas été exécutée")
         
-    except Exception as exc:
-        logger.exception("Erreur lors de l'ingestion des données : {error}", error=exc)
-        raise
-    
-    connector.close()
-    
+        try:
+            day_folders = [f.name for f in data_path.iterdir() if f.is_dir()]
+            if not day_folders:
+                logger.error("Aucun dossier quotidien trouvé dans %s", data_path)
+                raise FileNotFoundError(f"Aucun dossier quotidien trouvé dans {data_path}.")
+
+            # Ingestion du premier jour
+            ingest_data(connector, data_path.joinpath(day_folders[0]))
+            
+        except Exception as exc:
+            logger.exception("Erreur lors de l'ingestion des données : {error}", error=exc)
+            raise
+        
 
 if __name__ == "__main__":
     main()

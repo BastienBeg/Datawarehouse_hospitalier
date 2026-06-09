@@ -126,7 +126,7 @@ def extract_table_name(file_name: str) -> str:
     return file_name.split("_")[0].upper()
 
 
-def ingest_data(day_folder_path: Path) -> None:
+def ingest_data(connector: SFConnector, day_folder_path: Path) -> None:
     """Ingère les données à partir d'un dossier quotidien spécifique.
     
     Pour chaque fichier du dossier :
@@ -162,9 +162,6 @@ def ingest_data(day_folder_path: Path) -> None:
         folder=day_folder_path,
     )
     
-    # Connexion à Snowflake
-    sf = SFConnector()
-
     # Traitement fichier par fichier 
     success_count = 0
     skipped_count = 0
@@ -210,17 +207,17 @@ def ingest_data(day_folder_path: Path) -> None:
             )
 
             # Validation des colonnes CSV vs schéma (lève ValueError si mismatch)
-            sf.validate_columns(
+            connector.validate_columns(
                 csv_columns=csv_columns,
                 schema_columns=schema_columns,
                 table_name=table_name,
             )
 
             # On vide la table STG avant d'insérer
-            sf.delete_table(full_table_name=full_table)
+            connector.delete_table(full_table_name=full_table)
 
             # Insertion des données (si des lignes existent)
-            sf.insert_rows_raw(full_table_name=full_table, insert_sql=insert_sql)
+            connector.insert_rows_raw(full_table_name=full_table, insert_sql=insert_sql)
 
             logger.info(
                 "Ingestion réussie pour la table {table} (fichier : {file}).",
@@ -256,9 +253,6 @@ def ingest_data(day_folder_path: Path) -> None:
             )
             error_count += 1
 
-    # Fermeture explicite de la connexion (Malgré le constructeur ça pose des souci de connexion ouverte je crois ? )
-    sf.close()
-
     # Résumé de l'ingestion
     logger.info(
         "----Ingestion terminée : Succès -> {success} | Ignorés : {skipped} | Erreurs : {errors} ----",
@@ -275,12 +269,3 @@ def ingest_data(day_folder_path: Path) -> None:
         )
         
     return
-
-if __name__ == "__main__":
-    # test rapide
-    data_path = Path("./Inputs_Projets_NF26_AI07/Data Hospital")
-    day_folder_path = data_path.joinpath("BDD_HOSPITAL_20260430")
-    ingest_data(day_folder_path)
-    # tente de se connecter à snowflake pour vérifier la connexion et le logging
-    # sf = SFConnector()
-    # sf.close()
