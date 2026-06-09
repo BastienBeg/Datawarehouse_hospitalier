@@ -21,7 +21,7 @@
     Pour logger les KO, il faudrait utiliser une autre méthode. (on-run-end avec exception handling ?).
 #}
 
-{% macro macro_fin_run() %}
+{% macro macro_fin_run(statut) %}
 
     UPDATE TCH.PUBLIC.T_SUIV_RUN
     SET
