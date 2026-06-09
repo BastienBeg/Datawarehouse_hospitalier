@@ -1,7 +1,7 @@
--- wrk_hospitalization.sql : Couche WRK : Nettoyage et typage depuis STG.PUBLIC.HOSPITALIZATION
+-- wrk_hospitalisation.sql : Couche WRK : Nettoyage et typage depuis STG.PUBLIC.hospitalisation
 --
--- Source    : STG.PUBLIC.HOSPITALIZATION (VARCHAR pour toutes les colonnes)
--- Cible     : WRK.PUBLIC.wrk_hospitalization (table recréée à chaque run)
+-- Source    : STG.PUBLIC.hospitalisation (VARCHAR pour toutes les colonnes)
+-- Cible     : WRK.PUBLIC.wrk_hospitalisation (table recréée à chaque run)
 -- Règles    :
 --   - Tous les champs VARCHAR sont castés vers leur type cible (INTEGER, DATE...)
 --
@@ -30,7 +30,7 @@ SELECT
     --FK: STFF_ID integer
     CAST(ID_PERSONNEL_RESP AS INTEGER) AS STFF_ID,
 
-FROM {{ source('stg', 'HOSPITALIZATION') }}
+FROM {{ source('stg', 'HOSPITALISATION') }}
 
 WHERE
     ID_HOSPI IS NOT NULL

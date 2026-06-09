@@ -34,7 +34,7 @@ FROM {{ source('stg', 'MEDICAMENT') }}
 WHERE
     -- Toutes les colonnes sont obligatoires:
     -- on élimine les lignes où CD_MEDICAMENT, NOM_MEDICAMENT, CONDIT_MEDICAMENT, CATG_MEDICAMENT ou MARQUE_FABRI sont nulles/vides
-    AND CD_MEDICAMENT IS NOT NULL
+    CD_MEDICAMENT IS NOT NULL
     AND TRIM(CD_MEDICAMENT) != ''
     AND NOM_MEDICAMENT IS NOT NULL
     AND TRIM(NOM_MEDICAMENT) != ''
