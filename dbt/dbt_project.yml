@@ -39,3 +39,5 @@ models:
       # +schema: PUBLIC
       # Suivi de traitement : INSERT avant le modèle, UPDATE après
       +pre-hook: "{{ macro_debut_traitement(this.name) }}"
+      +post-hook: "{{ macro_fin_traitement(this.name, 'OK') }}"
+
