@@ -8,6 +8,9 @@ from scripts.utils import SFConnector
 from scripts.install_sid import install_sid
 from scripts.ingest_data import ingest_data
 
+# Initialisation du logger
+from scripts import log_init
+
 # Charge les variables environnement automatiquement
 dotenv.load_dotenv(override=True)
 
@@ -60,13 +63,13 @@ def main() -> None:
             raise FileNotFoundError(f"Aucun dossier quotidien trouvé dans {data_path}.")
 
         # Ingestion du premier jour
-        ingest_data(data_path, day_folders[0])
+        ingest_data(data_path.joinpath(day_folders[0]))
         
     except Exception as exc:
         logger.exception("Erreur lors de l'ingestion des données : {error}", error=exc)
         raise
     
-    del connector
+    connector.close()
     
 
 if __name__ == "__main__":
