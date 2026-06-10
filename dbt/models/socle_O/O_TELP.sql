@@ -29,7 +29,7 @@ SELECT
 
 FROM {{ ref('wrk_telephone') }} AS wrk_telephone
 
-JOIN SOC.PUBLIC.R_PART AS soc_patient
+JOIN {{ ref('R_PART') }} AS soc_patient
     ON SRC_ID = wrk_telephone.ID_PATIENT AND SRC_TYP = 'Patient'
 
 WHERE PART_ID IS NOT NULL

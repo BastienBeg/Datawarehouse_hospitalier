@@ -37,10 +37,10 @@ SELECT
 
 FROM {{ ref('wrk_consultation') }} AS wrk_consultation
 
-JOIN SOC.PUBLIC.R_PART AS soc_patient
+JOIN {{ ref('R_PART') }} AS soc_patient
     ON soc_patient.SRC_ID = wrk_consultation.ID_PATIENT AND soc_patient.SRC_TYP = 'Patient'
 
-JOIN SOC.PUBLIC.R_PART AS soc_staff
+JOIN {{ ref('R_PART') }} AS soc_staff
     ON soc_staff.SRC_ID = wrk_consultation.ID_PERSONNEL AND soc_staff.SRC_TYP != 'Patient'
 
 WHERE soc_staff.PART_ID IS NOT NULL AND soc_patient.PART_ID IS NOT NULL

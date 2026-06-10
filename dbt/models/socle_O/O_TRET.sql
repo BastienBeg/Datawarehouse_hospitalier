@@ -30,5 +30,5 @@ SELECT
 
 FROM {{ ref('wrk_traitement') }} AS wrk_traitement
 
-JOIN SOC.PUBLIC.R_MEDC AS soc_medecine
-    ON soc_medecine.MEDC_CD = wrk_traitement.CD_MEDICAMENT AND soc_medecine.MEDC_CATG = wrk_traitement.CATG_MEDICAMENT AND soc_medecine.MANF_BRND = wrk_traitement.CATG_MEDICAMENT
+JOIN {{ ref('R_MEDC') }} AS soc_medecine
+    ON soc_medecine.MEDC_CD = wrk_traitement.CD_MEDICAMENT AND soc_medecine.MEDC_CATG = wrk_traitement.CATG_MEDICAMENT AND soc_medecine.MANF_BRND = wrk_traitement.MARQUE_FABRI

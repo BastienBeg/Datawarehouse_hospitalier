@@ -28,7 +28,7 @@ SELECT
 
 FROM {{ ref('wrk_staff') }} AS wrk_staff
 
-JOIN SOC.PUBLIC.R_PART AS soc_personnel
+JOIN {{ ref('R_PART') }} AS soc_personnel
     ON soc_personnel.SRC_ID = wrk_staff.ID_PERSONNEL_TMP AND soc_personnel.SRC_TYP = wrk_staff.FONCTION_PERSONNEL_TMP
 
 WHERE soc_personnel.PART_ID IS NOT NULL

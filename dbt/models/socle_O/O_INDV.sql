@@ -35,7 +35,7 @@ SELECT
 
 FROM {{ ref('wrk_individual_personnel') }} AS wrk_personnel
 
-JOIN SOC.PUBLIC.R_PART AS soc_personnel
+JOIN {{ ref('R_PART') }} AS soc_personnel
     ON soc_personnel.SRC_ID = wrk_personnel.ID_PERSONNEL_TMP AND soc_personnel.SRC_TYP = wrk_personnel.FONCTION_PERSONNEL_TMP
 
 WHERE soc_personnel.PART_ID IS NOT NULL
@@ -59,7 +59,7 @@ SELECT
 
 FROM {{ ref('wrk_individual_patient') }} AS wrk_patient
 
-JOIN SOC.PUBLIC.R_PART AS soc_patient
+JOIN {{ ref('R_PART') }} AS soc_patient
     ON soc_patient.SRC_ID = wrk_patient.ID_PATIENT_TMP AND soc_patient.SRC_TYP = 'Patient'
 
 WHERE soc_patient.PART_ID IS NOT NULL
