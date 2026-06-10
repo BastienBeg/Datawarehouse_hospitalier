@@ -48,15 +48,7 @@ models:
     #     - R : Tables sans jointures pouvant être extraites directement de WRK
     #     - O : Tables avec jointures sur des R
     # ---------------------------------------------------------------
-    socle_R:
-      +materialized: incremental
-      +database: SOC
-      # +schema: PUBLIC
-      # Suivi de traitement : INSERT avant le modèle, UPDATE après
-      +pre-hook: "{{ macro_debut_traitement(this.name) }}"
-      +post-hook: "{{ macro_fin_traitement(this.name, 'OK') }}"
-
-    socle_O:
+    socle:
       +materialized: incremental
       +database: SOC
       # +schema: PUBLIC
