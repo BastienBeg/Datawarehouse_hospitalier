@@ -31,7 +31,9 @@ with DAG(dag_id="dag_loader", start_date=datetime(2026, 4, 30), end_date=datetim
             connector = SFConnector()
             ingest_data(connector, day_folder)
 
-    dbt_transform = BashOperator(task_id="dbt_run", bash_command="dbt run")
+    dbt_transform = BashOperator(
+        # not run where it should be
+        task_id="dbt_run", bash_command="cd /workspaces/nf26_smartteam && dbt run")
 
     # Set dependencies between tasks
     log >> ingest_data_task() >> dbt_transform
