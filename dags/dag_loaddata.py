@@ -15,7 +15,7 @@ dotenv.load_dotenv(override=True)
 # airflow scheduler
 # airflow api-server
 
-with DAG(dag_id="dag_loader", start_date=datetime(2026, 4, 30), end_date=datetime(2026, 5, 11), schedule="@daily") as dag:
+with DAG(dag_id="dag_loader", start_date=datetime(2026, 4, 30), end_date=datetime(2026, 5, 11), catchup=False, schedule="@daily") as dag:
     log = BashOperator(
         task_id="log", bash_command="echo 'Load Data from Files'")
 
