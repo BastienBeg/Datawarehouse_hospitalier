@@ -5,12 +5,10 @@ import json
 from loguru import logger
 
 # Initialisation du logger si jamais le point d'entrée est ici
-from . import log_init
+from .log_init import setup_logger
 from .utils import SFConnector
 
-
 SCHEMAS_PATH = Path(__file__).resolve().parent.joinpath("schema.json")
-
 
 def get_insert_query_from_file(file_path: Path, table_name: str, schema_columns: list[str],
                                db: str = "STG", schema: str = "PUBLIC", sep: str = ";") -> tuple[str, list[str]]:

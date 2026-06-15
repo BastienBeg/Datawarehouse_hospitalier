@@ -7,13 +7,12 @@ import os
 from scripts.utils import SFConnector
 from scripts.install_sid import install_sid
 from scripts.ingest_data import ingest_data
-
-# Initialisation du logger
-from scripts import log_init
+from scripts.log_init import setup_logger
 
 # Charge les variables environnement automatiquement
 dotenv.load_dotenv(override=True)
 
+setup_logger("ingestion")
 
 def main() -> None:
     """

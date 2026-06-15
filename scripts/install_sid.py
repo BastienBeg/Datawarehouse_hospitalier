@@ -2,7 +2,7 @@ import sys
 from loguru import logger
 from pathlib import Path
 
-from .log_init import LOG_FILE
+from .log_init import setup_logger
 from .utils import SFConnector
 
 # Fichiers SQL
@@ -59,13 +59,11 @@ def install_sid(connector: SFConnector) -> None:
 
         logger.info("-" * 30)
         logger.info("install_sid.py TERMINÉ AVEC SUCCÈS")
-        logger.info(f"Log sauvegardé dans : {LOG_FILE}")
         logger.info("-" * 30)
 
     except Exception as e:
         logger.error(f"ERREUR CRITIQUE : {e}", exc_info=True)
         logger.info("-" * 30)
         logger.info("install_sid.py TERMINÉ AVEC ERREUR")
-        logger.info(f"Log sauvegardé dans : {LOG_FILE}")
         logger.info("-" * 30)
         sys.exit(1)
