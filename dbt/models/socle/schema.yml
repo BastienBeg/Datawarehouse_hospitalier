@@ -1,0 +1,210 @@
+version: 2
+
+models:
+  - name: R_ROOM
+    description: "Table de référence des chambres : SOC.PUBLIC.R_ROOM"
+    columns:
+      - name: ROOM_NUM
+        tests:
+          - not_null
+          - unique
+      - name: ROOM_NAME
+        tests:
+          - not_null
+      - name: FLOR_NUM
+        tests:
+          - not_null
+      - name: BULD_NAME
+        tests:
+          - not_null
+      - name: ROOM_DAY_RATE
+        tests:
+          - not_null
+      - name: EXEC_ID
+        tests:
+          - not_null
+
+  - name: R_MEDC
+    description: "Table de référence des médicaments : SOC.PUBLIC.R_MEDC"
+    columns:
+      - name: MEDC_ID
+        description: "Surrogate key : PK"
+        tests:
+          - not_null
+          - unique
+      - name: MEDC_CD
+        tests:
+          - not_null
+      - name: MEDC_NAME
+        tests:
+          - not_null
+      - name: EXEC_ID
+        tests:
+          - not_null
+
+  - name: R_PART
+    description: "Table de référence des tiers (patients + personnel) : SOC.PUBLIC.R_PART"
+    columns:
+      - name: PART_ID
+        description: "Surrogate key MD5 : doit être unique"
+        tests:
+          - not_null
+          - unique
+      - name: SRC_ID
+        tests:
+          - not_null
+      - name: SRC_TYP
+        tests:
+          - not_null
+
+  - name: O_INDV
+    description: "Individus (patients + personnel) : SOC.PUBLIC.O_INDV"
+    columns:
+      - name: PART_ID
+        description: "PK + FK vers R_PART"
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('R_PART')
+                field: PART_ID
+      - name: INDV_NAME
+        tests:
+          - not_null
+      - name: INDV_FIRS_NAME
+        tests:
+          - not_null
+      - name: INDV_STTS_CD
+        tests:
+          - not_null
+      - name: EXEC_ID
+        tests:
+          - not_null
+
+  - name: O_STFF
+    description: "Personnel hospitalier : SOC.PUBLIC.O_STFF"
+    columns:
+      - name: PART_ID
+        description: "PK + FK vers R_PART"
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('R_PART')
+                field: PART_ID
+      - name: WORK_STRT_DTTM
+        tests:
+          - not_null
+      - name: EXEC_ID
+        tests:
+          - not_null
+
+  - name: O_CONS
+    description: "Consultations : SOC.PUBLIC.O_CONS"
+    columns:
+      - name: CONS_ID
+        description: "PK"
+        tests:
+          - not_null
+          - unique
+      - name: STFF_ID
+        description: "FK vers O_STFF"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('O_STFF')
+                field: PART_ID
+      - name: PATN_ID
+        description: "FK vers O_INDV"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('O_INDV')
+                field: PART_ID
+      - name: CONS_STRT_DTTM
+        tests:
+          - not_null
+      - name: CONS_END_DTTM
+        tests:
+          - not_null
+      - name: PATN_WEGH
+        tests:
+          - not_null
+      - name: DIBT_IND
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: HOSP_IND
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: EXEC_ID
+        tests:
+          - not_null
+
+  - name: O_TRET
+    description: "Traitements : SOC.PUBLIC.O_TRET"
+    columns:
+      - name: TRET_ID
+        description: "PK"
+        tests:
+          - not_null
+          - unique
+      - name: CONS_ID
+        description: "FK vers O_CONS"
+        tests:
+          - not_null
+      - name: DOSG_DSC
+        tests:
+          - not_null
+      - name: EXEC_ID
+        tests:
+          - not_null
+
+  - name: O_HOSP
+    description: "Hospitalisations : SOC.PUBLIC.O_HOSP"
+    columns:
+      - name: HOSP_ID
+        description: "PK"
+        tests:
+          - not_null
+          - unique
+      - name: CONS_ID
+        description: "FK vers O_CONS"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('O_CONS')
+                field: CONS_ID
+      - name: ROOM_NUM
+        description: "FK vers R_ROOM"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('R_ROOM')
+                field: ROOM_NUM
+      - name: STFF_ID
+        description: "FK vers O_STFF"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('O_STFF')
+                field: PART_ID
+      - name: HOSP_STRT_DTTM
+        tests:
+          - not_null
+      - name: HOSP_END_DTTM
+        tests:
+          - not_null
+      - name: EXEC_ID
+        tests:
+          - not_null

@@ -24,9 +24,16 @@ SELECT
     wrk_hospitalisation.HOSP_STRT_DTTM,
     wrk_hospitalisation.HOSP_END_DTTM,
     wrk_hospitalisation.HOSP_FINL_RATE,
-    wrk_hospitalisation.STFF_ID,
+
+    -- On récupère le part_id du personnel avec une jointure sur la table R_PART
+    soc_staff.PART_ID AS STFF_ID,
 
     -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
     '{{invocation_id}}' AS EXEC_ID
 
 FROM {{ ref('wrk_hospitalisation') }} AS wrk_hospitalisation
+
+-- On spécifie != "Patient" pour viser uniquement le personnel
+JOIN {{ ref('R_PART') }} AS soc_staff
+    ON soc_staff.SRC_ID  = wrk_hospitalisation.STFF_ID
+    AND soc_staff.SRC_TYP != 'Patient'

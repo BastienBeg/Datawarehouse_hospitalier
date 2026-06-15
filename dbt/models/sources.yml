@@ -10,30 +10,62 @@ sources:
         description: "Fichier CHAMBRE_YYYYMMDD.txt : Full load (remplacement complet)"
         columns:
           - name: NO_CHAMBRE
+            tests:
+              - not_null
           - name: NOM_CHAMBRE
+            tests:
+              - not_null
           - name: NO_ETAGE
+            tests:
+              - not_null
           - name: NOM_BATIMENT
+            tests:
+              - not_null
           - name: TYPE_CHAMBRE
           - name: PRIX_JOUR
+            tests:
+              - not_null
           - name: DT_CREATION
+            tests:
+              - not_null
 
       - name: MEDICAMENT
         description: "Fichier MEDICAMENT_YYYYMMDD.txt : Full load"
         columns:
           - name: CD_MEDICAMENT
+            tests:
+              - not_null
           - name: NOM_MEDICAMENT
+            tests:
+              - not_null
           - name: CONDIT_MEDICAMENT
+            tests:
+              - not_null
           - name: CATG_MEDICAMENT
+            tests:
+              - not_null
           - name: MARQUE_FABRI
+            tests:
+              - not_null
 
       - name: PERSONNEL
         description: "Fichier PERSONNEL_YYYYMMDD.txt : Full load"
         columns:
           - name: ID_PERSONNEL
+            tests:
+              - not_null
           - name: NOM_PERSONNEL
+            tests:
+              - not_null
           - name: PRENOM_PERSONNEL
+            tests:
+              - not_null
           - name: FONCTION_PERSONNEL
+            tests:
+              - not_null
           - name: TS_DEBUT_ACTIVITE
+            tests:
+              - not_null
           - name: TS_FIN_ACTIVITE
           - name: RAISON_FIN_ACTIVITE
           - name: TS_CREATION_PERSONNEL
@@ -44,8 +76,14 @@ sources:
         description: "Fichier PATIENT_YYYYMMDD.txt : Delta (nouvelles lignes seulement)"
         columns:
           - name: ID_PATIENT
+            tests:
+              - not_null
           - name: NOM_PATIENT
+            tests:
+              - not_null
           - name: PRENOM_PATIENT
+            tests:
+              - not_null
           - name: DT_NAISS
           - name: VILLE_NAISS
           - name: PAYS_NAISS
@@ -59,44 +97,96 @@ sources:
           - name: VILLE
           - name: PAYS
           - name: TS_CREATION_PATIENT
+            tests:
+              - not_null
           - name: TS_MAJ_PATIENT
+            tests:
+              - not_null
 
       - name: CONSULTATION
         description: "Fichier CONSULTATION_YYYYMMDD.txt : Delta"
         columns:
           - name: ID_CONSULT
+            tests:
+              - not_null
           - name: ID_PERSONNEL
+            tests:
+              - not_null
           - name: ID_PATIENT
+            tests:
+              - not_null
           - name: TS_DEBUT_CONSULT
+            tests:
+              - not_null
           - name: TS_FIN_CONSULT
+            tests:
+              - not_null
           - name: POIDS_PATIENT
+            tests:
+              - not_null
           - name: TEMP_PATIENT
           - name: UNIT_TEMP
           - name: TENSION_PATIENT
           - name: DSC_PATHO
           - name: INDIC_DIABETE
+            tests:
+              - accepted_values:
+                  arguments:
+                    values: ['True', 'False']
           - name: ID_TRAITEMENT
           - name: INDIC_HOSPI
+            tests:
+              - accepted_values:
+                  arguments:
+                    values: ['True', 'False']
 
       - name: HOSPITALISATION
         description: "Fichier HOSPITALISATION_YYYYMMDD.txt : Delta"
         columns:
           - name: ID_HOSPI
+            tests:
+              - not_null
           - name: ID_CONSULT_HOSPI
+            tests:
+              - not_null
           - name: NO_CHAMBRE_HOSPI
+            tests:
+              - not_null
           - name: TS_DEBUT_HOSPI
+            tests:
+              - not_null
           - name: TS_FIN_HOSPI
+            tests:
+              - not_null
           - name: COUT_HOSPI
+            tests:
+              - not_null
           - name: ID_PERSONNEL_RESP
+            tests:
+              - not_null
 
       - name: TRAITEMENT
-        description: "Fichier TRAITEMENT_YYYYMMDD.txt — Delta"
+        description: "Fichier TRAITEMENT_YYYYMMDD.txt : Delta"
         columns:
           - name: ID_TRAITEMENT
+            tests:
+              - not_null
           - name: CD_MEDICAMENT
+            tests:
+              - not_null
           - name: CATG_MEDICAMENT
+            tests:
+              - not_null
           - name: MARQUE_FABRI
+            tests:
+              - not_null
           - name: QTE_MEDICAMENT
           - name: DSC_POSOLOGIE
+            tests:
+              - not_null
           - name: ID_CONSULT
+            tests:
+              - not_null
           - name: TS_CREATION_TRAITEMENT
+            tests:
+              - not_null
