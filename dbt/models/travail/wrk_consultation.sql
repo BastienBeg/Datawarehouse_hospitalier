@@ -41,21 +41,13 @@ SELECT
     TRIM(DSC_PATHO) AS PATH_DSC,
 
     -- Positif au diabète ? (Si 'True' on met 1 sinon 0)
-    {% if INDIC_DIABETE == "True" %}
-    CAST(1 AS INTEGER) AS DIBT_IND,
-    {% else %}
-    CAST(0 AS INTEGER) AS DIBT_IND,
-    {% endif %}
+    CASE WHEN INDIC_DIABETE = 'True' THEN 1 ELSE 0 END AS DIBT_IND,
 
     -- Tension du patient (conversion en int)
     CAST(ID_TRAITEMENT AS INTEGER) AS TRET_ID,
 
     -- Consultation entrainant une hospitalisation ? (Si 'True' on met 1 sinon 0)
-    {% if INDIC_HOSPI == "True" %}
-    CAST(1 AS INTEGER) AS HOSP_IND,
-    {% else %}
-    CAST(0 AS INTEGER) AS HOSP_IND,
-    {% endif %}
+    CASE WHEN INDIC_HOSPI = 'True' THEN 1 ELSE 0 END AS HOSP_IND
 
 FROM {{ source('stg', 'CONSULTATION') }}
 
