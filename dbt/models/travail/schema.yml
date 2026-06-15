@@ -1,0 +1,195 @@
+version: 2
+
+models:
+  - name: wrk_room
+    description: "Nettoyage et typage de STG.CHAMBRE"
+    columns:
+      - name: ROOM_NUM
+        tests:
+          - not_null
+          - unique
+      - name: ROOM_NAME
+        tests:
+          - not_null
+      - name: FLOR_NUM
+        tests:
+          - not_null
+      - name: BULD_NAME
+        tests:
+          - not_null
+      - name: ROOM_DAY_RATE
+        tests:
+          - not_null
+      - name: CRTN_DT
+        tests:
+          - not_null
+
+  - name: wrk_medecine
+    description: "Nettoyage et typage de STG.MEDICAMENT"
+    columns:
+      - name: MEDC_ID
+        description: "Surrogate key MD5 : PK"
+        tests:
+          - not_null
+          - unique
+      - name: MEDC_CD
+        tests:
+          - not_null
+      - name: MEDC_NAME
+        tests:
+          - not_null
+
+  - name: wrk_party_patient
+    description: "Préparation de R_PART pour les patients"
+    columns:
+      - name: PART_ID
+        description: "Surrogate key MD5(ID_PATIENT + 'Patient')"
+        tests:
+          - not_null
+          - unique
+      - name: SRC_ID
+        tests:
+          - not_null
+      - name: SRC_TYP
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Patient']
+
+  - name: wrk_party_personnel
+    description: "Préparation de R_PART pour le personnel"
+    columns:
+      - name: PART_ID
+        description: "Surrogate key MD5(FONCTION + ID_PERSONNEL)"
+        tests:
+          - not_null
+          - unique
+      - name: SRC_ID
+        tests:
+          - not_null
+      - name: SRC_TYP
+        tests:
+          - not_null
+
+  - name: wrk_consultation
+    description: "Nettoyage et typage de STG.CONSULTATION"
+    columns:
+      - name: CONS_ID
+        description: "Identifiant consultation : PK"
+        tests:
+          - not_null
+          - unique
+      - name: ID_PATIENT
+        tests:
+          - not_null
+      - name: ID_PERSONNEL
+        tests:
+          - not_null
+      - name: DIBT_IND
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: HOSP_IND
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+
+  - name: wrk_hospitalisation
+    description: "Nettoyage et typage de STG.HOSPITALISATION"
+    columns:
+      - name: HOSP_ID
+        tests:
+          - not_null
+          - unique
+      - name: CONS_ID
+        tests:
+          - not_null
+      - name: ROOM_NUM
+        tests:
+          - not_null
+      - name: STFF_ID
+        tests:
+          - not_null
+
+  - name: wrk_traitement
+    description: "Nettoyage et typage de STG.TRAITEMENT"
+    columns:
+      - name: TRET_ID
+        description: "Identifiant traitement : PK"
+        tests:
+          - not_null
+          - unique
+      - name: CONS_ID
+        tests:
+          - not_null
+
+  - name: wrk_staff
+    description: "Données du personnel pour O_STFF"
+    columns:
+      - name: WORK_STRT_DTTM
+        tests:
+          - not_null
+      - name: ID_PERSONNEL_TMP
+        tests:
+          - not_null
+      - name: FONCTION_PERSONNEL_TMP
+        tests:
+          - not_null
+
+  - name: wrk_individual_patient
+    description: "Données individuelles des patients pour O_INDV"
+    columns:
+      - name: INDV_NAME
+        tests:
+          - not_null
+      - name: INDV_FIRS_NAME
+        tests:
+          - not_null
+      - name: ID_PATIENT_TMP
+        tests:
+          - not_null
+          - unique
+
+  - name: wrk_individual_personnel
+    description: "Données individuelles du personnel pour O_INDV"
+    columns:
+      - name: INDV_NAME
+        tests:
+          - not_null
+      - name: INDV_FIRS_NAME
+        tests:
+          - not_null
+      - name: ID_PERSONNEL_TMP
+        tests:
+          - not_null
+
+  - name: wrk_adress
+    description: "Adresses des patients pour O_ADDR"
+    columns:
+      - name: STRT_NUM
+        tests:
+          - not_null
+      - name: STRT_DSC
+        tests:
+          - not_null
+      - name: POST_CD
+        tests:
+          - not_null
+      - name: ID_PATIENT_TMP
+        tests:
+          - not_null
+
+  - name: wrk_telephone
+    description: "Téléphones des patients pour O_TELP"
+    columns:
+      - name: TELP_NUM
+        tests:
+          - not_null
+      - name: ID_PATIENT
+        tests:
+          - not_null
