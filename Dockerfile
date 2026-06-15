@@ -28,10 +28,3 @@ RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" --constraint
 # Installation des dépendances Python du projet
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install -r /tmp/requirements.txt
-
-# Pour qu'il l'installe dans l'environnement de développement de l'utilisateur vscode, sinon serait dans "root" et l'extension ne le trouverait pas par défaut
-USER vscode
-
-# Installation de dbt
-# Pas obligatoire car on peut le faire depuis l'extension, mais pour qu'il soit installé par défaut dans l'environnement de développement
-RUN curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | /bin/bash -s -- --update

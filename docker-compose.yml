@@ -1,0 +1,14 @@
+services:
+  airflow:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/workspaces/nf26_smartteam    
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW_HOME: /workspaces/nf26_smartteam
+    command: airflow standalone

@@ -1,16 +1,17 @@
 {
   "name": "Environnement NF26",
-  "build": {
-    "dockerfile": "../Dockerfile"
-  },
-  "runArgs": ["--env-file", "${localWorkspaceFolder}/.env"],
+  "service": "devcontainer",
+  "dockerComposeFile": ["../docker-compose.workspace.yml", "../docker-compose.yml"],
+  "workspaceFolder": "/workspaces/nf26_smartteam",
+
   "customizations": {
     "vscode": {
       "settings": {
         "python.defaultInterpreterPath": "/usr/local/bin/python",
         "files.associations": {
           "*.sql": "jinja-sql"
-        }
+        },
+        "dbt.dbtPath": "/usr/local/bin/dbt"   // Par défaut, l'extension dbt cherche dans $HOME/.local/bin/dbt. Comme on l'installe en root, le chemin n'est pas le même.
       },
       "extensions": [
         "ms-python.python",
@@ -20,13 +21,5 @@
       ]
     }
   },
-  "forwardPorts": [8080],
-  "portsAttributes": {
-    "8080": {
-      "label": "Interface Apache Airflow",
-      "onAutoForward": "notify"
-    }
-  },
-  "postCreateCommand": "airflow db migrate && airflow users create --username admin --firstname Data --lastname Engineer --role Admin --email admin@example.com --password admin",
   "remoteUser": "vscode"
 }
