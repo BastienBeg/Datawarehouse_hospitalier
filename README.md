@@ -90,11 +90,11 @@ Remplissez les champs vides
 ### 2. Ajoutez les données et nettoyez le dossier
 Ajoutez le dossier "Inputs_Projets_NF26_AI07" dans le dossier racine du projet et nettoyez si besoin (retirez les ZoneIdentifier si transfert de windows vers WSL)
 
-### 2. Utilisation des devcontainers
+### 3. Utilisation des devcontainers
 Ré-ouvrez le projet dans le DevContainer (cela va créer automatiquement les dockers associés).
 Airflow est lancé automatiquement grâce aux docker-compose
 
-### 3. Accédez à Airflow
+### 4. Accédez à Airflow
 localhost:8080
 
 Airflow permet de lancer les DAG en backfill.
