@@ -2,7 +2,7 @@
 
 Ce document décrit l'implémentation du Lot 2, en se concentrant sur l'installation de la structure du SID et l'ingestion des données (scripts Python) sur Snowflake. L'alimentation des tables est entièrement couverte dans le Lot 3 pour plus de simplicité.
 
-## 1. Installation du SID (Lot 2.1)
+## Installation du SID (Lot 2.1)
 
 Le processus d'installation initiale du Système d'Information Décisionnel (SID) est géré par le script Python install_sid.py présent dans le dossier scripts/. Le traitement d'installation n'est pas quotidien mais fait une seule fois au déploiement du projet. Le script doit être idempotent et toujours se terminer sans erreur. Il est utilisable via Airflow mais également depuis le main.py pour un usage en ligne de commande directe. Il suffit de lancer la commande suivante depuis la racine du projet :
 
@@ -27,7 +27,7 @@ Note2 : le fichier main enchaîne ensuite automatiquement avec l'ingestion.
   - Les tables de la couche `STG` (Staging) sont systématiquement recréées à chaque exécution (script `create_stg.sql` : DROP puis CREATE).
   - Les tables des couches `SOC` (Socle) et `TCH` (Technique) sont créées uniquement si elles n'existent pas (`CREATE IF NOT EXISTS`), via les scripts `create_soc.sql` et `create_tch.sql`. Elles ne sont pas recréées si elles existent déjà.
 
-## 2. Ingestion des données (Lot 2.2)
+## Ingestion des données (Lot 2.2)
 
 Le développement des scripts d'alimentation des tables de `STG` permet de charger les fichiers plats (txt) dans les tables `STG` de Snowflake. Cette étape est réalisée par le script ingest_data.py.
 
