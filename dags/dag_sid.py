@@ -33,7 +33,7 @@ with DAG(
     doc_md=DOC,
     tags=["nf26", "installation", "admin"],
     start_date=datetime(2026, 4, 29),
-    schedule="@once",
+    schedule="@once", 
     catchup=False,
 ) as dag:
 

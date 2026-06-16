@@ -12,3 +12,4 @@ data
 /".
 airflow.db*
 simple_auth_manager_passwords.json.generated
+.user.yml

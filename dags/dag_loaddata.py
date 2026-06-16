@@ -8,6 +8,9 @@ import os
 import dotenv
 from pathlib import Path
 
+from cosmos import DbtTaskGroup, ProjectConfig, ProfileConfig, ExecutionConfig, RenderConfig
+from cosmos.constants import ExecutionMode, TestBehavior
+
 dotenv.load_dotenv(override=True)
 
 # pour utiliser Airflow > une commande par console
@@ -21,16 +24,35 @@ dotenv.load_dotenv(override=True)
 
 PROJECT_DIR = Path(os.getenv("PROJECT_DIR", "/workspaces/nf26_smartteam"))
 DBT_PROFILES = f"--profiles-dir {PROJECT_DIR}/dbt"
+DBT_DIR = PROJECT_DIR / "dbt"
+
+# Configuration Cosmos
+
+# Indique à Cosmos où se trouve le projet dbt et le fichier profiles.yml
+# profiles.yml lit ses credentials depuis les variables d'environnement du container
+profile_config = ProfileConfig(
+    profile_name="default",
+    target_name="dev",
+    profiles_yml_filepath=DBT_DIR / "profiles.yml",
+)
+
+# Cosmos exécute dbt en mode LOCAL : appels directs à l'exécutable dbt
+# (équivalent aux bashOperators qu'on avait avant)
+execution_config = ExecutionConfig(
+    execution_mode=ExecutionMode.LOCAL,
+    dbt_executable_path="dbt",
+)
 
 DOC = """
 ## Pipeline quotidienne : Ingestion STG + Transformations dbt
 
-Ce DAG possède 5 étapes : 
-1. ingest_stg : Lecture des fichiers BDD_HOSPITAL_YYYYMMDD/ (J-1) et insertion dans les tables STG.*
-2. dbt_run_wrk : Transformations WRK : nettoyage, typage, calcul des surrogate keys (tables recréées)
-3. dbt_test_wrk : Tests de qualité sur la couche WRK (not_null, unique, accepted_values)
-4. dbt_run_soc : Transformations SOC : MERGE incrémental vers les tables historisées
-5. dbt_test_soc : Tests de qualité sur la couche SOC (not_null, unique, relationships)
+Architecture du DAG :
+- Ingestion des fichiers sources du jour J-1 dans STG (via scripts/ingest_data.py)
+  Avec la lecture des fichiers BDD_HOSPITAL_YYYYMMDD/ (J-1) et insertion dans STG.
+- Pipeline dbt avec Cosmos avec des groupes de tâches pour WRK et SOC et une tâche
+  Airflow par modèle dbt (run + test).
+
+L'ordre d'execution est gérer par Cosmos qui parse le projet dbt et construit le graphe de dépendance.
 
 Variables d'environnement :
 - INPUTS_DIR : dossier racine des fichiers sources (défaut : ./Inputs_Projets_NF26_AI07/Data Hospital/)
@@ -42,10 +64,11 @@ with DAG(
     description="Ingestion STG quotidienne + transformations dbt (WRK vers SOC)",
     doc_md=DOC, # On spécifie la doc du DAG pour l'afficher dans l'UI Airflow
     tags=["nf26", "ingestion", "dbt", "quotidien"],
-    start_date=datetime(2026, 4, 30),
-    schedule="@daily",
+    start_date=datetime(2026, 4, 29),
+    schedule="@daily", # Pour pas avoir de lancement auto (à mettre en "@daily" pour un lancement quotidien)
     catchup=False,
     max_active_runs=1, # On empêche les runs parallèles qui peuvent créer des conflits.
+    max_active_tasks=4, # On limite le nombre de tâches pour eviter la surcharge de connexion
 ) as dag:
 
     @task(task_id="ingest_stg")
@@ -53,34 +76,35 @@ with DAG(
         """Lit les fichiers sources du jour J-1 et les insère dans STG."""
         inputs_dir = PROJECT_DIR / "Inputs_Projets_NF26_AI07" / "Data Hospital"
         # inputs_dir = Path(os.getenv("INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
+        
         previous_day = data_interval_start - timedelta(days=1)
         day_folder = inputs_dir / f"BDD_HOSPITAL_{previous_day.strftime('%Y%m%d')}"
-
+        
         if day_folder.is_dir():
             with SFConnector() as connector:
                 ingest_data(connector, day_folder)
         else:
-            print(f"Dossier absent : {day_folder}. Aucune ingestion effectuée.")
+            # print(f"Dossier absent : {day_folder}. Aucune ingestion effectuée.")
+            raise ValueError(f"Dossier absent : {day_folder}. Aucune ingestion effectuée.")
 
-    dbt_run_wrk = BashOperator(
-        task_id="dbt_run_wrk",
-        bash_command=f"cd {PROJECT_DIR} && dbt run --select travail {DBT_PROFILES}",
+    # Cosmos génère automatiquement une tâche Airflow par modèle dbt.
+    # TestBehavior.AFTER_EACH : les tests de chaque modèle s'exécutent juste après lui.
+    # Si un test échoue -> les modèles dépendants ne s'exécutent pas.
+    dbt_pipeline = DbtTaskGroup(
+        group_id="dbt_pipeline",
+        project_config=ProjectConfig(
+            dbt_project_path=str(DBT_DIR),
+        ),
+        profile_config=profile_config,
+        execution_config=execution_config,
+        render_config=RenderConfig(
+            test_behavior=TestBehavior.AFTER_EACH,
+        ),
+        operator_args={
+            "retries": 1,                # 1 retry automatique en cas de timeout Snowflake
+            "retry_delay": timedelta(seconds=30),
+        },
     )
 
-    dbt_test_wrk = BashOperator(
-        task_id="dbt_test_wrk",
-        bash_command=f"cd {PROJECT_DIR} && dbt test --select travail {DBT_PROFILES}",
-    )
-
-    dbt_run_soc = BashOperator(
-        task_id="dbt_run_soc",
-        bash_command=f"cd {PROJECT_DIR} && dbt run --select socle {DBT_PROFILES}",
-    )
-
-    dbt_test_soc = BashOperator(
-        task_id="dbt_test_soc",
-        bash_command=f"cd {PROJECT_DIR} && dbt test --select socle {DBT_PROFILES}",
-    )
-
-    # Dépendances : STG -> WRK (run + test) -> SOC (run + test)
-    ingest_data_task() >> dbt_run_wrk >> dbt_test_wrk >> dbt_run_soc >> dbt_test_soc
+    # Dépendance : STG -> dbt_pipeline (tous les modèles WRK + SOC avec leurs tests)
+    ingest_data_task() >> dbt_pipeline

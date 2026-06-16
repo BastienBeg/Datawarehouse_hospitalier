@@ -1,6 +1,7 @@
 snowflake-connector-python
 loguru
 dotenv
+astronomer-cosmos
 
 --pre 
 dbt

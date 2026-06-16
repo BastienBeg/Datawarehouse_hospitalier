@@ -41,6 +41,14 @@ models:
       - name: EXEC_ID
         tests:
           - not_null
+      - name: MEDC_ID
+        description: "FK vers R_MEDC"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('R_MEDC')
+                field: MEDC_ID
 
   - name: R_PART
     description: "Table de référence des tiers (patients + personnel) : SOC.PUBLIC.R_PART"
@@ -109,6 +117,10 @@ models:
         tests:
           - not_null
           - unique
+          - relationships:
+              arguments:
+                to: ref('O_CONS')
+                field: CONS_ID
       - name: STFF_ID
         description: "FK vers O_STFF"
         tests:
@@ -203,6 +215,54 @@ models:
         tests:
           - not_null
       - name: HOSP_END_DTTM
+        tests:
+          - not_null
+      - name: EXEC_ID
+        tests:
+          - not_null
+
+  - name: O_ADDR
+    description: "Adresses des patients : SOC.PUBLIC.O_ADDR"
+    columns:
+      - name: PART_ID
+        description: "PK partielle + FK vers O_INDV"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('O_INDV')
+                field: PART_ID
+      - name: STRT_NUM
+        tests:
+          - not_null
+      - name: STRT_DSC
+        tests:
+          - not_null
+      - name: POST_CD
+        tests:
+          - not_null
+      - name: STRT_VALD_DTTM
+        tests:
+          - not_null
+      - name: EXEC_ID
+        tests:
+          - not_null
+
+  - name: O_TELP
+    description: "Téléphones des patients : SOC.PUBLIC.O_TELP"
+    columns:
+      - name: PART_ID
+        description: "PK partielle + FK vers O_INDV"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('O_INDV')
+                field: PART_ID
+      - name: TELP_NUM
+        tests:
+          - not_null
+      - name: STRT_VALD_DTTM
         tests:
           - not_null
       - name: EXEC_ID
