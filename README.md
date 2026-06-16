@@ -87,6 +87,9 @@ Finalement, il permet de facilement faire de l'historisation au travers des **Sn
 Créez le fichier .env à partir du modèle .env.example .
 Remplissez les champs vides
 
+### 2. Ajoutez les données et nettoyez le dossier
+Ajoutez le dossier "Inputs_Projets_NF26_AI07" dans le dossier racine du projet et nettoyez si besoin (retirez les ZoneIdentifier si transfert de windows vers WSL)
+
 ### 2. Utilisation des devcontainers
 Ré-ouvrez le projet dans le DevContainer (cela va créer automatiquement les dockers associés).
 Airflow est lancé automatiquement grâce aux docker-compose
