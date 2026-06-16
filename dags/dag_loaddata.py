@@ -51,8 +51,7 @@ with DAG(
     @task(task_id="ingest_stg")
     def ingest_data_task(data_interval_start: datetime = None, ds: str = None):
         """Lit les fichiers sources du jour J-1 et les insère dans STG."""
-        inputs_dir = PROJECT_DIR / "Inputs_Projets_NF26_AI07" / "Data Hospital"
-        # inputs_dir = Path(os.getenv("INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
+        inputs_dir = PROJECT_DIR / Path(os.getenv("INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
         previous_day = data_interval_start - timedelta(days=1)
         day_folder = inputs_dir / f"BDD_HOSPITAL_{previous_day.strftime('%Y%m%d')}"
 
