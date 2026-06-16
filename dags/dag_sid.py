@@ -32,8 +32,6 @@ with DAG(
     description="Installation initiale et idempotente du SID dans Snowflake",
     doc_md=DOC,
     tags=["nf26", "installation", "admin"],
-    start_date=datetime(2026, 4, 29),
-    end_date=datetime(2026, 4, 30),
     schedule="@once",
     catchup=False,
 ) as dag:
