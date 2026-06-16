@@ -80,3 +80,19 @@ Ce découplage est particulièrement pertinent pour la collaboration dans **Git*
 DBT permet aussi de facilement définir comment **matérialiser** la donnée. Après une transformation, on dispose de plusieurs choix. On peut sauvegarder la donnée dans une table (qui sera supprimée et recrée à chaque fois qu'on lance), créer une vue (`View`) qui sera recalculée à chaque fois, la conserver en mémoire pour une autre étape ou incrémenter une table déjà existante (pour les grosse bases de données).
 
 Finalement, il permet de facilement faire de l'historisation au travers des **Snapshots**. Les Snapshots sont une copie de la table brute mais incluent en plus des attributs qui retracent les modifications apportées à des lignes (voir https://docs.getdbt.com/docs/build/snapshots?version=2.0&name=Fusion). Ainsi, il est possible de savoir précisemment quels attributs ont été modifiés (un numéro de téléphone ou une adresse par exemple), quand et quelle était leur ancienne valeur.
+
+
+## Exécution du projet
+### 1. Création du fichier .env
+Créez le fichier .env à partir du modèle .env.example .
+Remplissez les champs vides
+
+### 2. Utilisation des devcontainers
+Ré-ouvrez le projet dans le DevContainer (cela va créer automatiquement les dockers associés).
+Airflow est lancé automatiquement grâce aux docker-compose
+
+### 3. Accédez à Airflow
+localhost:8080
+
+Airflow permet de lancer les DAG en backfill.
+Le lancement automatique est désactivé (catchup False)
