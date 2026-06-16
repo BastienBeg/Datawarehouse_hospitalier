@@ -62,13 +62,15 @@ Variables d'environnement :
 with DAG(
     dag_id="dag_loader",
     description="Ingestion STG quotidienne + transformations dbt (WRK vers SOC)",
-    doc_md=DOC, # On spécifie la doc du DAG pour l'afficher dans l'UI Airflow
+    doc_md=DOC,  # On spécifie la doc du DAG pour l'afficher dans l'UI Airflow
     tags=["nf26", "ingestion", "dbt", "quotidien"],
     start_date=datetime(2026, 4, 29),
-    schedule="@daily", # Pour pas avoir de lancement auto (à mettre en "@daily" pour un lancement quotidien)
+    end_date=datetime(2026, 5, 12),
+    schedule="@daily",
     catchup=False,
-    max_active_runs=1, # On empêche les runs parallèles qui peuvent créer des conflits.
-    max_active_tasks=4, # On limite le nombre de tâches pour eviter la surcharge de connexion
+    # On empêche les runs parallèles qui peuvent créer des conflits.
+    max_active_runs=1,
+    max_active_tasks=4,  # On limite le nombre de tâches pour eviter la surcharge de connexion
 ) as dag:
 
     @task(task_id="ingest_stg")
@@ -76,16 +78,18 @@ with DAG(
         """Lit les fichiers sources du jour J-1 et les insère dans STG."""
         inputs_dir = PROJECT_DIR / "Inputs_Projets_NF26_AI07" / "Data Hospital"
         # inputs_dir = Path(os.getenv("INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
-        
+
         previous_day = data_interval_start - timedelta(days=1)
-        day_folder = inputs_dir / f"BDD_HOSPITAL_{previous_day.strftime('%Y%m%d')}"
-        
+        day_folder = inputs_dir / \
+            f"BDD_HOSPITAL_{previous_day.strftime('%Y%m%d')}"
+
         if day_folder.is_dir():
             with SFConnector() as connector:
                 ingest_data(connector, day_folder)
         else:
             # print(f"Dossier absent : {day_folder}. Aucune ingestion effectuée.")
-            raise ValueError(f"Dossier absent : {day_folder}. Aucune ingestion effectuée.")
+            raise ValueError(
+                f"Dossier absent : {day_folder}. Aucune ingestion effectuée.")
 
     # Cosmos génère automatiquement une tâche Airflow par modèle dbt.
     # TestBehavior.AFTER_EACH : les tests de chaque modèle s'exécutent juste après lui.
