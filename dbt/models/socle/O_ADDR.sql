@@ -14,7 +14,27 @@
 -- {{ config() }} : surcharge locale de la config dbt_project_yml
 
 {{ config(
-    unique_key = ['PART_ID', 'STRT_VALD_DTTM']
+    unique_key = ['PART_ID', 'STRT_VALD_DTTM'],
+    post_hook = [
+        """
+        UPDATE SOC.PUBLIC.O_ADDR AS cible
+        SET cible.END_VALD_DTTM = suivante.STRT_VALD_DTTM_SUIVANTE
+        FROM (
+            SELECT
+                PART_ID,
+                STRT_VALD_DTTM,
+                LEAD(STRT_VALD_DTTM) OVER (
+                    PARTITION BY PART_ID
+                    ORDER BY STRT_VALD_DTTM
+                ) AS STRT_VALD_DTTM_SUIVANTE
+            FROM SOC.PUBLIC.O_ADDR
+        ) AS suivante
+        WHERE cible.PART_ID        = suivante.PART_ID
+          AND cible.STRT_VALD_DTTM = suivante.STRT_VALD_DTTM
+          AND suivante.STRT_VALD_DTTM_SUIVANTE IS NOT NULL
+          AND cible.END_VALD_DTTM != suivante.STRT_VALD_DTTM_SUIVANTE
+        """
+    ]
 ) }}
 
 SELECT
