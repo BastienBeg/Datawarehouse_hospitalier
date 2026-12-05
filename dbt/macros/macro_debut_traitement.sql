@@ -27,7 +27,7 @@
         -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
         '{{invocation_id}}'             AS EXEC_ID,
         '{{ script_name }}'             AS SCRPT_NAME,
-        CURRENT_TIMESTAMP()             AS EXEC_STRT_DTTM,
+        {{ current_ts() }}             AS EXEC_STRT_DTTM,
         'ENC'                           AS EXEC_STTS_CD
     ;
 

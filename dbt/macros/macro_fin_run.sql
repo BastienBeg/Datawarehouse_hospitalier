@@ -67,8 +67,8 @@
            AND T.SCRPT_NAME = SOURCE.SCRPT_NAME
             WHEN MATCHED THEN
             UPDATE SET 
-                T.EXEC_END_DTTM     = DATEADD(second, SOURCE.DURATION, T.EXEC_STRT_DTTM),
-                T.EXEC_STTS_CD      = SOURCE.F_STATUS;
+                EXEC_END_DTTM     = {{ add_seconds("SOURCE.DURATION", "T.EXEC_STRT_DTTM") }},
+                EXEC_STTS_CD      = SOURCE.F_STATUS;
         {% endset %}
 
         {% do run_query(query_bulk_update_trmt) %}
@@ -78,7 +78,7 @@
         {% set query_update_run %}
             UPDATE TCH.PUBLIC.T_SUIV_RUN
             SET 
-                RUN_END_DTTM = CURRENT_TIMESTAMP(),
+                RUN_END_DTTM = {{ current_ts() }},
                 RUN_STTS_CD  = '{{ global_status }}'
             WHERE EXEC_ID = '{{ invocation_id }}';
         {% endset %}

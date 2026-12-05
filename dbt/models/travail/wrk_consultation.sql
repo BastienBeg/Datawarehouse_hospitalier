@@ -11,13 +11,13 @@
 SELECT
     
     -- Identifiant de la consultation (conversion en int)
-    CAST(ID_CONSULT AS INTEGER) AS CONS_ID,
+    CAST(ID_CONSULT AS BIGINT) AS CONS_ID,
     
     -- Identifiant du patient (conversion en int)
-    CAST(ID_PATIENT AS INTEGER) AS ID_PATIENT,
+    CAST(ID_PATIENT AS BIGINT) AS ID_PATIENT,
     
     -- Identifiant du personnel (conversion en int)
-    CAST(ID_PERSONNEL AS INTEGER) AS ID_PERSONNEL,
+    CAST(ID_PERSONNEL AS BIGINT) AS ID_PERSONNEL,
 
     -- Date heure de début de la consultation (On converti en timestamp)
     CAST(TS_DEBUT_CONSULT AS TIMESTAMP) AS CONS_STRT_DTTM,
@@ -26,16 +26,16 @@ SELECT
     CAST(TS_FIN_CONSULT AS TIMESTAMP) AS CONS_END_DTTM,
 
     -- Poids du patient (conversion en int)
-    CAST(POIDS_PATIENT AS INTEGER) AS PATN_WEGH,
+    CAST(POIDS_PATIENT AS BIGINT) AS PATN_WEGH,
     
     -- Température du patient (conversion en int)
-    CAST(TEMP_PATIENT AS INTEGER) AS PATN_TEMP,
+    CAST(TEMP_PATIENT AS BIGINT) AS PATN_TEMP,
 
     -- Unité de température (déjà VARCHAR, on trim les espaces)
     TRIM(UNIT_TEMP) AS TEMP_UNIT,
 
     -- Tension du patient (conversion en int)
-    CAST(TENSION_PATIENT AS INTEGER) AS BLD_PRSS,
+    CAST(TENSION_PATIENT AS BIGINT) AS BLD_PRSS,
     
     -- Description de la pathologie (déjà VARCHAR, on trim les espaces)
     TRIM(DSC_PATHO) AS PATH_DSC,
@@ -44,7 +44,7 @@ SELECT
     CASE WHEN INDIC_DIABETE = 'True' THEN 1 ELSE 0 END AS DIBT_IND,
 
     -- Tension du patient (conversion en int)
-    CAST(ID_TRAITEMENT AS INTEGER) AS TRET_ID,
+    CAST(ID_TRAITEMENT AS BIGINT) AS TRET_ID,
 
     -- Consultation entrainant une hospitalisation ? (Si 'True' on met 1 sinon 0)
     CASE WHEN INDIC_HOSPI = 'True' THEN 1 ELSE 0 END AS HOSP_IND

@@ -15,7 +15,7 @@ SELECT
     MD5_NUMBER_LOWER64(concat(coalesce(ID_PATIENT, 'this_used_to_be_null'), 'Patient')) AS PART_ID,
 
     --FK: SRC_ID integer
-    CAST(ID_PATIENT AS INTEGER) AS SRC_ID,
+    CAST(ID_PATIENT AS BIGINT) AS SRC_ID,
 
     --SRC_TYP varchar(50)
     'Patient' AS SRC_TYP,

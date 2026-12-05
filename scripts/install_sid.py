@@ -1,12 +1,16 @@
+import os
 import sys
 from loguru import logger
 from pathlib import Path
 
 from .log_init import setup_logger
-from .utils import SFConnector
+from .connectors import Connector
 
 # Fichiers SQL
+# En mode local (DuckDB), on utilise les variantes du sous-dossier sql_sources/duckdb
 SQL_DIR = Path(__file__).resolve().parent.parent.joinpath("sql_sources")
+if (os.getenv("DWH_MODE") or "local").strip().lower() == "local":
+    SQL_DIR = SQL_DIR.joinpath("duckdb")
 SQL_CREATE_DATABASES = SQL_DIR.joinpath("create_schema.sql")
 SQL_CREATE_TABLES_STG = SQL_DIR.joinpath("create_stg.sql")
 SQL_CREATE_TABLES_SOC = SQL_DIR.joinpath("create_soc.sql")
@@ -20,7 +24,7 @@ def read_sql(path: Path) -> list[str]:
     statements = [s.strip() for s in sql.split(";") if s.strip()]
     return statements
 
-def install_sid(connector: SFConnector) -> None:
+def install_sid(connector: Connector) -> None:
     """
     Installe le Système d'Information Décisionnel (SID) :
         1. Création des databases et des schémas s'ils n'existent pas

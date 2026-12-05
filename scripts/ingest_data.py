@@ -6,7 +6,7 @@ from loguru import logger
 
 # Initialisation du logger si jamais le point d'entrée est ici
 from .log_init import setup_logger
-from .utils import SFConnector
+from .connectors import Connector
 
 SCHEMAS_PATH = Path(__file__).resolve().parent.joinpath("schema.json")
 
@@ -134,7 +134,7 @@ def extract_table_name(file_name: str) -> str:
     return file_name.split("_")[0].upper()
 
 
-def ingest_data(connector: SFConnector, day_folder_path: Path) -> None:
+def ingest_data(connector: Connector, day_folder_path: Path) -> None:
     """Ingère les données à partir d'un dossier quotidien spécifique.
 
     Pour chaque fichier du dossier :

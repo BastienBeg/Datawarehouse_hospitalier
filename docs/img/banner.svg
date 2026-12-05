@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<title>Datawarehouse hospitalier</title>
+<rect width="1200" height="260" fill="#1f2d3d"/>
+<text x="60" y="108" fill="#ffffff" font-size="38" font-weight="bold" textLength="640" lengthAdjust="spacingAndGlyphs">Datawarehouse hospitalier</text>
+<text x="60" y="152" fill="#b8c7d6" font-size="19" textLength="600" lengthAdjust="spacingAndGlyphs">Pipeline ELT STG, WRK, SOC avec dbt et Airflow</text>
+<text x="60" y="192" fill="#8fa5ba" font-size="15" textLength="600" lengthAdjust="spacingAndGlyphs">Projet NF26 SmartTeem, UTC. Snowflake en référence, DuckDB en local.</text>
+<rect x="800" y="95" width="64" height="70" rx="8" fill="#2f4760" stroke="#6f93b5" stroke-width="2"/>
+<text x="832.0" y="136" text-anchor="middle" fill="#d9e2ec" font-size="16">src</text>
+<rect x="880" y="95" width="64" height="70" rx="8" fill="#2f4760" stroke="#6f93b5" stroke-width="2"/>
+<text x="912.0" y="136" text-anchor="middle" fill="#d9e2ec" font-size="16">STG</text>
+<rect x="960" y="95" width="64" height="70" rx="8" fill="#2f4760" stroke="#6f93b5" stroke-width="2"/>
+<text x="992.0" y="136" text-anchor="middle" fill="#d9e2ec" font-size="16">WRK</text>
+<rect x="1040" y="95" width="64" height="70" rx="8" fill="#2f4760" stroke="#6f93b5" stroke-width="2"/>
+<text x="1072.0" y="136" text-anchor="middle" fill="#d9e2ec" font-size="16">SOC</text>
+<line x1="866" y1="130" x2="870" y2="130" stroke="#6f93b5" stroke-width="2"/>
+<polygon points="878,130 870,125 870,135" fill="#6f93b5"/>
+<line x1="946" y1="130" x2="950" y2="130" stroke="#6f93b5" stroke-width="2"/>
+<polygon points="958,130 950,125 950,135" fill="#6f93b5"/>
+<line x1="1026" y1="130" x2="1030" y2="130" stroke="#6f93b5" stroke-width="2"/>
+<polygon points="1038,130 1030,125 1030,135" fill="#6f93b5"/>
+</svg>

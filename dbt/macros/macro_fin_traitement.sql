@@ -26,7 +26,7 @@
 
     UPDATE TCH.PUBLIC.T_SUIV_TRMT
     SET
-        EXEC_END_DTTM   = CURRENT_TIMESTAMP(),
+        EXEC_END_DTTM   = {{ current_ts() }},
         EXEC_STTS_CD    = '{{ statut }}'
     WHERE
         -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')

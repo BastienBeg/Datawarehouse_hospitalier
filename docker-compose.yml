@@ -7,8 +7,29 @@ services:
       dockerfile: Dockerfile
     volumes:
       - .:/workspaces/nf26_smartteam    
+    # Même utilisateur que sur la machine hôte (1000 par défaut) : les fichiers créés dans le projet
+    # (warehouse/, logs/, airflow.db...) n'appartiennent donc pas à root. Voir le README si votre UID est différent.
+    user: "${AIRFLOW_UID:-1000}:${AIRFLOW_GID:-1000}"
     ports:
       - "8080:8080"
     environment:
       AIRFLOW_HOME: /workspaces/nf26_smartteam
     command: airflow standalone
+
+  # Dashboard de visualisation du socle (http://localhost:8501), à lancer une fois la pipeline exécutée
+  dashboard:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/workspaces/nf26_smartteam
+    user: "${AIRFLOW_UID:-1000}:${AIRFLOW_GID:-1000}"
+    ports:
+      - "8501:8501"
+    working_dir: /workspaces/nf26_smartteam/dashboard
+    environment:
+      HOME: /tmp
+    command: streamlit run app.py --server.port 8501 --server.address 0.0.0.0
+    profiles: ["dashboard"]

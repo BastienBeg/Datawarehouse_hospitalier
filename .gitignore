@@ -8,8 +8,18 @@ __MACOSX
 .env
 .gitconfig
 logs
-data
 /".
 airflow.db*
 simple_auth_manager_passwords.json.generated
 .user.yml
+
+# Fichier généré par Airflow (contient des clés secrètes), recréé au démarrage
+airflow.cfg
+
+# Bases DuckDB du mode local
+*.duckdb
+*.duckdb.wal
+.venv
+
+# Bases DuckDB générées (mode local)
+warehouse/

@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse
 import os
 
-from scripts.utils import SFConnector
+from scripts.connectors import get_connector
 from scripts.install_sid import install_sid
 from scripts.ingest_data import ingest_data
 from scripts.log_init import setup_logger
@@ -47,7 +47,7 @@ def main() -> None:
     
     data_path = Path(os.getenv("INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
 
-    with SFConnector() as connector:
+    with get_connector() as connector:
         if args.install_sid:
             logger.info("Exécution de install_sid.py")
             install_sid(connector)

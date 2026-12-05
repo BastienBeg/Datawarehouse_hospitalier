@@ -21,7 +21,7 @@
     SELECT
         -- Récupère l'EXEC_ID (via la variable DBT 'invocation_id')
         '{{invocation_id}}' AS EXEC_ID,
-        CURRENT_TIMESTAMP() AS RUN_STRT_DTTM,
+        {{ current_ts() }} AS RUN_STRT_DTTM,
         'ENC'               AS RUN_STTS_CD
     ;
 

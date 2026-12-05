@@ -13,13 +13,13 @@
 
 SELECT
     -- PK : numéro de chambre, cast VARCHAR -> INTEGER
-    CAST(NO_CHAMBRE   AS INTEGER)     AS ROOM_NUM,
+    CAST(NO_CHAMBRE   AS BIGINT)     AS ROOM_NUM,
 
     -- Nom de la chambre (déjà VARCHAR, on trim les espaces)
     TRIM(NOM_CHAMBRE)                 AS ROOM_NAME,
 
     -- Numéro d'étage, cast VARCHAR -> BYTEINT (petit entier : -128 à 127)
-    CAST(NO_ETAGE     AS BYTEINT)     AS FLOR_NUM,
+    CAST(NO_ETAGE     AS TINYINT)     AS FLOR_NUM,
 
     -- Nom du bâtiment
     TRIM(NOM_BATIMENT)                AS BULD_NAME,

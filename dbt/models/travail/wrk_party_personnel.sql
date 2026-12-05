@@ -13,7 +13,7 @@ SELECT
     MD5_NUMBER_LOWER64(concat(coalesce(FONCTION_PERSONNEL, 'this_used_to_be_null'), coalesce(ID_PERSONNEL, 'this_used_to_be_null'))) AS PART_ID,
 
     --FK: SRC_ID integer
-    CAST(ID_PERSONNEL AS INTEGER) AS SRC_ID,
+    CAST(ID_PERSONNEL AS BIGINT) AS SRC_ID,
 
     --SRC_TYP varchar(50)
     CAST(FONCTION_PERSONNEL AS VARCHAR(50)) AS SRC_TYP,

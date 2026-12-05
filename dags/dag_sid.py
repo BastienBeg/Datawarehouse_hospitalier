@@ -1,7 +1,7 @@
 # Import d'Airflow
 from airflow.sdk import DAG, task
 from datetime import datetime
-from scripts.utils import SFConnector
+from scripts.connectors import get_connector
 from scripts.install_sid import install_sid
 import dotenv
 
@@ -39,7 +39,7 @@ with DAG(
     @task(task_id="install_sid")
     def install_sid_task():
         """Crée les databases et tables Snowflake si elles n'existent pas."""
-        with SFConnector() as connector:
+        with get_connector() as connector:
             install_sid(connector)
 
     install_sid_task()

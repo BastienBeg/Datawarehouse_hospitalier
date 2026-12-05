@@ -1,6 +1,6 @@
 # Import d'Airflow
 from scripts.ingest_data import ingest_data
-from scripts.utils import SFConnector
+from scripts.connectors import get_connector
 from airflow.sdk import DAG, task
 from airflow.providers.standard.operators.bash import BashOperator
 from datetime import datetime, timedelta
@@ -23,6 +23,11 @@ dotenv.load_dotenv(override=True)
 # Par défaut : chemin du dev container
 
 PROJECT_DIR = Path(os.getenv("PROJECT_DIR", "/workspaces/nf26_smartteam"))
+
+DWH_MODE = (os.getenv("DWH_MODE") or "local").strip().lower()
+
+# Mode local (DuckDB) : chemin absolu des fichiers .duckdb, car dbt ne tourne pas depuis la racine du projet
+os.environ["DUCKDB_DIR"] = str(PROJECT_DIR / (os.getenv("DUCKDB_DIR") or "warehouse"))
 DBT_PROFILES = f"--profiles-dir {PROJECT_DIR}/dbt"
 DBT_DIR = PROJECT_DIR / "dbt"
 
@@ -32,7 +37,8 @@ DBT_DIR = PROJECT_DIR / "dbt"
 # profiles.yml lit ses credentials depuis les variables d'environnement du container
 profile_config = ProfileConfig(
     profile_name="default",
-    target_name="dev",
+    # "local" (DuckDB, défaut) ou "snowflake" : même variable que dans dbt/profiles.yml
+    target_name=os.getenv("DBT_TARGET", "local"),
     profiles_yml_filepath=DBT_DIR / "profiles.yml",
 )
 
@@ -55,7 +61,7 @@ Architecture du DAG :
 L'ordre d'execution est gérer par Cosmos qui parse le projet dbt et construit le graphe de dépendance.
 
 Variables d'environnement :
-- INPUTS_DIR : dossier racine des fichiers sources (défaut : ./Inputs_Projets_NF26_AI07/Data Hospital/)
+- INPUTS_DIR : dossier racine des fichiers sources (défaut : ./data/)
 - PROJECT_DIR : racine du projet (défaut : /workspaces/nf26_smartteam)
 """
 
@@ -70,19 +76,21 @@ with DAG(
     catchup=False,
     # On empêche les runs parallèles qui peuvent créer des conflits.
     max_active_runs=1,
-    max_active_tasks=4,  # On limite le nombre de tâches pour eviter la surcharge de connexion
+    # On limite le nombre de tâches pour eviter la surcharge de connexion.
+    # En local, DuckDB n'accepte qu'un seul écrivain à la fois : une seule tâche (donc un seul process dbt) à la fois.
+    max_active_tasks=1 if DWH_MODE == "local" else 4,
 ) as dag:
 
     @task(task_id="ingest_stg")
     def ingest_data_task(data_interval_start: datetime = None, ds: str = None):
         """Lit les fichiers sources du jour J-1 et les insère dans STG."""
-        inputs_dir = PROJECT_DIR / Path(os.getenv("INPUTS_DIR") or "./Inputs_Projets_NF26_AI07/Data Hospital/")
+        inputs_dir = PROJECT_DIR / Path(os.getenv("INPUTS_DIR") or "./data/")
         previous_day = data_interval_start - timedelta(days=1)
         day_folder = inputs_dir / \
             f"BDD_HOSPITAL_{previous_day.strftime('%Y%m%d')}"
 
         if day_folder.is_dir():
-            with SFConnector() as connector:
+            with get_connector() as connector:
                 ingest_data(connector, day_folder)
         else:
             # print(f"Dossier absent : {day_folder}. Aucune ingestion effectuée.")

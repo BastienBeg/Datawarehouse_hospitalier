@@ -18,7 +18,7 @@
     post_hook = [
         """
         UPDATE SOC.PUBLIC.O_TELP AS cible
-        SET cible.END_VALD_DTTM = suivante.STRT_VALD_DTTM_SUIVANTE
+        SET END_VALD_DTTM = suivante.STRT_VALD_DTTM_SUIVANTE
         FROM (
             SELECT
                 PART_ID,

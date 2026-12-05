@@ -20,7 +20,7 @@ SELECT
     TRIM(MARQUE_FABRI) AS MARQUE_FABRI,
 
     -- Identifiant du traitement (conversion en int)
-    CAST(ID_TRAITEMENT AS INTEGER) AS TRET_ID,
+    CAST(ID_TRAITEMENT AS BIGINT) AS TRET_ID,
 
     -- Quantité du médicament (conversion en smallint)
     CAST(QTE_MEDICAMENT AS SMALLINT) AS MEDC_QTY,
@@ -29,7 +29,7 @@ SELECT
     TRIM(DSC_POSOLOGIE) AS DOSG_DSC,
 
     -- Identifiant de la consultation (déjà VARCHAR, on trim les espaces)
-    CAST(ID_CONSULT AS INTEGER) AS CONS_ID,
+    CAST(ID_CONSULT AS BIGINT) AS CONS_ID,
 
     -- Date heure de création du traitment (On converti en timestamp)
     CAST(TS_CREATION_TRAITEMENT AS TIMESTAMP) AS TRET_CRTN_DTTM,

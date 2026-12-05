@@ -1,7 +1,10 @@
 default:
-  target: dev
+  # La cible se choisit avec la variable d'environnement DBT_TARGET :
+  #   local      : DuckDB, sans compte cloud (par défaut)
+  #   snowflake  : entrepôt de référence, nécessite un compte Snowflake
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
   outputs:
-    dev:
+    snowflake:
       type: snowflake
       threads: 16
       account: "{{ env_var('DBT_SNOWFLAKE_ACCOUNT') }}"
@@ -12,3 +15,19 @@ default:
       # Base par défaut (les modèles utilisent +database dans dbt_project.yml)
       database: "STG"
       schema: "PUBLIC"
+
+    local:
+      type: duckdb
+      threads: 4
+      # Une base DuckDB par couche, attachée sous le même nom que dans Snowflake :
+      # STG.public.x, WRK.public.x, SOC.public.x et TCH.public.x se résolvent donc sans toucher aux modèles.
+      path: "{{ env_var('DUCKDB_DIR', './warehouse') }}/stg.duckdb"
+      database: "stg"
+      schema: "public"
+      attach:
+        - path: "{{ env_var('DUCKDB_DIR', './warehouse') }}/wrk.duckdb"
+          alias: wrk
+        - path: "{{ env_var('DUCKDB_DIR', './warehouse') }}/soc.duckdb"
+          alias: soc
+        - path: "{{ env_var('DUCKDB_DIR', './warehouse') }}/tch.duckdb"
+          alias: tch

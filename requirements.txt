@@ -1,7 +1,11 @@
-snowflake-connector-python
-loguru
-dotenv
-astronomer-cosmos
-
---pre 
-dbt
+snowflake-connector-python==4.5.0
+loguru==0.8.0
+dotenv==0.9.9
+astronomer-cosmos==1.16.0
+# Mode local (DuckDB). duckdb doit rester en 1.4.x : le DuckDB embarqué dans dbt Fusion
+# ne lit que les fichiers de stockage v64 à v68 (testé avec 1.4.4)
+duckdb==1.4.4
+# Dashboard (dashboard/app.py)
+streamlit==1.68.0
+plotly==7.2.0
+dbt==2.0.14

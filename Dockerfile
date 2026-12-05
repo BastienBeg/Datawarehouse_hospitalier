@@ -1,5 +1,7 @@
 # Utilisation de l'image officielle Microsoft optimisée pour le développement Python
-FROM mcr.microsoft.com/devcontainers/python:3.13
+# Le digest fige la version exacte de l'image (le tag 3.13 évolue avec le temps), pour que le projet se reconstruise à l'identique.
+# Pour mettre à jour : docker buildx imagetools inspect mcr.microsoft.com/devcontainers/python:3.13
+FROM mcr.microsoft.com/devcontainers/python:3.13@sha256:5bbf05ac5b550e812a3f7fb3c35c5e99131567f24fdb3e2d29525e5e1c6972a2
 
 # Désactiver les interactions bloquantes lors des installations système
 ENV DEBIAN_FRONTEND=noninteractive
@@ -27,4 +29,6 @@ RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" --constraint
 
 # Installation des dépendances Python du projet
 COPY requirements.txt /tmp/requirements.txt
-RUN pip install -r /tmp/requirements.txt
+# Le même fichier de contraintes est réutilisé : pip ne peut pas modifier les versions des dépendances d'Airflow
+# en installant celles du projet. Pour changer de version d'Airflow, modifier AIRFLOW_VERSION puis reconstruire l'image.
+RUN pip install --no-cache-dir -r /tmp/requirements.txt --constraint "${CONSTRAINT_URL}"
